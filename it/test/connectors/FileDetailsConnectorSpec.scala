@@ -225,13 +225,8 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
       |  "reportingPeriod": "2026-01-01",
       |  "messageType": "CRS",
       |  "reportType": "TEST_DATA",
-      |  "fiNameFromFim": "Test FI Name",
-      |  "isFiUser": true,
+      |  "isManual": true,
       |  "fileType":"NormalFile",
-      |  "fiPrimaryContact":{"name": "testfiPrimaryUser","email":"fiPrimary@email.com"},
-      |  "fiSecondaryContact":{"name": "testfiSecondaryUser","email":"fiSecondary@email.com"},
-      |  "subscriptionPrimaryContact":{"name": "testUser","email":"test@email.com"},
-      |  "subscriptionSecondaryContact":{"name": "testSecondaryUser","email":"secondarySub@email.com"},
       |  "sendingCompanyIn":"some-company-in"
       |}
       |""".stripMargin
@@ -253,13 +248,8 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
       |  "reportingPeriod": "2026-01-01",
       |  "messageType": "CRS",
       |  "reportType": "TEST_DATA",
-      |  "fiNameFromFim": "Test FI Name",
-      |  "isFiUser": true,
+      |  "isManual": true,
       |  "fileType":"NormalFile",
-      |  "fiPrimaryContact":{"name": "testfiPrimaryUser","email":"fiPrimary@email.com"},
-      |  "fiSecondaryContact":{"name": "testfiSecondaryUser","email":"fiSecondary@email.com"},
-      |  "subscriptionPrimaryContact":{"name": "testUser","email":"test@email.com"},
-      |  "subscriptionSecondaryContact":{"name": "testSecondaryUser","email":"secondarySub@email.com"},
       |  "sendingCompanyIn":"some-company-in"
       |},
       |{
@@ -274,13 +264,8 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
       |  "reportingPeriod": "2026-01-01",
       |  "messageType": "CRS",
       |  "reportType": "TEST_DATA",
-      |  "fiNameFromFim": "Test FI Name",
-      |  "isFiUser": true,
+      |  "isManual": true,
       |  "fileType":"NormalFile",
-      |  "fiPrimaryContact":{"name": "testfiPrimaryUser","email":"fiPrimary@email.com"},
-      |  "fiSecondaryContact":{"name": "testfiSecondaryUser","email":"fiSecondary@email.com"},
-      |  "subscriptionPrimaryContact":{"name": "testUser","email":"test@email.com"},
-      |  "subscriptionSecondaryContact":{"name": "testSecondaryUser","email":"secondarySub@email.com"},
       |  "sendingCompanyIn":"some-company-in"
       |}
       |],

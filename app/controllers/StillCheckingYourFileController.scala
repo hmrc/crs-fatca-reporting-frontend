@@ -16,23 +16,27 @@
 
 package controllers
 
+import cats.data.OptionT
+import cats.data.OptionT.*
 import config.FrontendAppConfig
 import connectors.FileDetailsConnector
 import controllers.actions.*
 import models.fileDetails.BusinessRuleErrorCode.{FATCARegimeIncorrect2, FailedSchemaValidationCrs, FailedSchemaValidationFatca}
-import models.fileDetails.FileValidationErrors
+import models.fileDetails.{FiId, FileValidationErrors}
 import models.submission.fileDetails.{Accepted as FileStatusAccepted, NotAccepted, Pending, Rejected, RejectedSDES, RejectedSDESVirus}
+import models.subscription.SubscriptionId
 import pages.{ConversationIdPage, ValidXMLPage}
-import play.api.i18n.Lang.logger
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
-import services.FileDetailsService
+import services.{FiService, FileDetailsService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import viewmodels.FileCheckViewModel.createFileSummary
 import views.html.{StillCheckingYourFileView, ThereIsAProblemView}
 
 import javax.inject.Inject
+import scala.concurrent
 import scala.concurrent.{ExecutionContext, Future}
+import scala.language.postfixOps
 
 class StillCheckingYourFileController @Inject() (
   override val messagesApi: MessagesApi,
@@ -42,6 +46,7 @@ class StillCheckingYourFileController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   view: StillCheckingYourFileView,
   errorView: ThereIsAProblemView,
+  fiService: FiService,
   frontendAppConfig: FrontendAppConfig,
   fileDetailsConnector: FileDetailsConnector,
   fileDetailsService: FileDetailsService
@@ -51,43 +56,41 @@ class StillCheckingYourFileController @Inject() (
 
   def onPageLoad: Action[AnyContent] = (identify andThen getData andThen requireData).async {
     implicit request =>
-      (request.userAnswers.get(ValidXMLPage), request.userAnswers.get(ConversationIdPage)) match {
-        case (Some(xmlDetails), Some(conversationId)) =>
-          fileDetailsConnector.getStatus(conversationId) flatMap {
-            case Some(FileStatusAccepted) =>
+
+      (for{
+        xmlDetails <- fromOption[Future](request.userAnswers.get(ValidXMLPage))
+        conversationId <- fromOption[Future](request.userAnswers.get(ConversationIdPage))
+        maybeFileStatus <- liftF(fileDetailsConnector.getStatus(conversationId))
+        fileStatus <- fromOption[Future](maybeFileStatus)
+        fi <- liftF(fiService.getFi(SubscriptionId(request.fatcaId), FiId(xmlDetails.messageSpecData.sendingCompanyIN)))
+      } yield fileStatus match {
+            case FileStatusAccepted =>
               Future.successful(Redirect(routes.FilePassedChecksController.onPageLoad()))
-            case Some(Pending) =>
-              val messageSpecData = xmlDetails.messageSpecData
+            case Pending =>
               Future.successful(
                 Ok(
-                  view(createFileSummary(messageSpecData.messageRefId, "Pending"),
+                  view(createFileSummary(xmlDetails.messageSpecData.messageRefId, "Pending"),
                        frontendAppConfig.signOutUrl,
-                       messageSpecData.isFiUser,
-                       messageSpecData.fiNameFromFim
+                       fi.IsFIUser,
+                    fi.FIName
                   )
                 )
               )
-            case Some(RejectedSDES) =>
+            case RejectedSDES =>
               Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
-            case Some(RejectedSDESVirus) =>
+            case RejectedSDESVirus =>
               Future.successful(Redirect(routes.VirusFoundController.onPageLoad()))
-            case Some(Rejected) =>
+            case Rejected =>
               fileDetailsService.getFileDetails(conversationId) flatMap {
                 case Some(fileDetails) => handleRejectedWithErrors(fileDetails.errors, xmlDetails.messageSpecData.messageType.toString)
                 case None              => Future.successful(InternalServerError(errorView()))
               }
-            case Some(NotAccepted) =>
+            case NotAccepted =>
               Future.successful(Redirect(routes.FileNotAcceptedController.onPageLoad(xmlDetails.messageSpecData.messageType.toString)))
-            case None =>
-              Future.successful(InternalServerError(errorView()))
-          }
-        case _ =>
-          logger.warn("Unable to retrieve fileName & conversationId")
-          Future.successful(InternalServerError(errorView()))
-      }
-
+            }).getOrElse(Future.successful(InternalServerError(errorView()))).flatten
+           
   }
-
+ 
   private def handleRejectedWithErrors(errors: Option[FileValidationErrors], regime: String): Future[Result] = {
     val notAcceptedErrorCodes = Set(FailedSchemaValidationCrs, FailedSchemaValidationFatca, FATCARegimeIncorrect2)
     val isNotAcceptedRecord = errors

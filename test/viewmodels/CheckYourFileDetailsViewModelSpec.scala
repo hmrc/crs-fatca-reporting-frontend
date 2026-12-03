@@ -110,10 +110,7 @@ class CheckYourFileDetailsViewModelSpec extends SpecBase {
             None,
             LocalDate.of(reportingPeriodYear, 1, 1),
             None,
-            "fiNameFromFim",
-            true,
-            true,
-            subscriptionPrimaryContact = ContactInfo("testUser", "some@email.com")
+            true
           )
         val validatedData = getValidatedFileData(messageSpecData)
         val userAnswers   = emptyUserAnswers.withPage(ValidXMLPage, validatedData)

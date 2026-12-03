@@ -20,7 +20,6 @@ import controllers.actions.*
 import forms.ElectCrsGrossProceedsFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.ValidXMLPage
 import pages.elections.crs.ElectCrsGrossProceedsPage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -37,6 +36,7 @@ class ElectCrsGrossProceedsController @Inject() (
   navigator: Navigator,
   identify: IdentifierAction,
   getData: DataRetrievalAction,
+  xmlWithFI: ValidXmlWithFiDetailAction,
   requireData: DataRequiredAction,
   formProvider: ElectCrsGrossProceedsFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -47,46 +47,28 @@ class ElectCrsGrossProceedsController @Inject() (
 
   val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validatedFileData) =>
-          val messageSpecData = validatedFileData.messageSpecData
-          val fiName          = messageSpecData.fiNameFromFim
+      val messageSpecData = request.validXml.messageSpecData
 
-          val preparedForm = request.userAnswers.get(ElectCrsGrossProceedsPage) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
-
-          Ok(view(fiName, preparedForm, mode))
-        case _ =>
-          Redirect(controllers.routes.PageUnavailableController.onPageLoad().url)
-
+      val preparedForm = request.userAnswers.get(ElectCrsGrossProceedsPage) match {
+        case None => form
+        case Some(value) => form.fill(value)
       }
-
+      Ok(view(request.fi.FIName, preparedForm, mode))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validatedFileData) =>
-          val messageSpecData = validatedFileData.messageSpecData
-          val fiName          = messageSpecData.fiNameFromFim
-
           form
             .bindFromRequest()
             .fold(
-              formWithErrors => Future.successful(BadRequest(view(fiName, formWithErrors, mode))),
+              formWithErrors => Future.successful(BadRequest(view(request.fi.FIName, formWithErrors, mode))),
               value =>
                 for {
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(ElectCrsGrossProceedsPage, value))
                   _              <- sessionRepository.set(updatedAnswers)
                 } yield Redirect(navigator.nextPage(ElectCrsGrossProceedsPage, mode, updatedAnswers))
             )
-        case _ =>
-          Future.successful(Redirect(controllers.routes.PageUnavailableController.onPageLoad().url))
       }
-
-  }
 }

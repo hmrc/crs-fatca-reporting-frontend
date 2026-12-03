@@ -18,18 +18,10 @@ package base
 
 import controllers.actions.*
 import generators.Generators
-import models.subscription.{
-  ContactInformation,
-  CrfaSubscriptionDetails,
-  DisplayResponseDetail,
-  DisplaySubscriptionResponse,
-  OrganisationDetails,
-  ReadSubscriptionRequest,
-  SubscriptionId
-}
 import models.fileDetails.{ContactInfo, FiId, FileDetails, FileValidationErrors}
 import models.submission.fileDetails.{FileStatus, Pending}
 import models.submission.{ConversationId, GiinAndElectionDBStatus}
+import models.subscription.*
 import models.{CRS, CRSReportType, FATCA, FATCAReportType, MessageSpecData, MessageType, ReportType, UserAnswers, ValidatedFileData}
 import org.scalatest.concurrent.{IntegrationPatience, ScalaFutures}
 import org.scalatest.freespec.AnyFreeSpec
@@ -89,10 +81,7 @@ trait SpecBase
       Some(reportingFIName),
       reportingPeriod,
       giin,
-      fiNameFromFim,
-      electionsRequired,
-      isFiUser,
-      subscriptionPrimaryContact = ContactInfo("testUser", "test@email.com")
+      electionsRequired
     )
 
   val subscriptionID          = SubscriptionId("testSubscriptionID")

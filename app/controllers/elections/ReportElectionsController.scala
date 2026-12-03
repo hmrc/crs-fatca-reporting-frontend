@@ -18,8 +18,7 @@ package controllers.elections
 
 import controllers.actions.*
 import forms.elections.ReportElectionsFormProvider
-import models.UserAnswers.extractMessageSpecData
-import models.{Mode, UserAnswers}
+import models.Mode
 import navigation.Navigator
 import pages.ReportElectionsPage
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -37,6 +36,7 @@ class ReportElectionsController @Inject() (
   identify: IdentifierAction,
   getData: DataRetrievalAction,
   requireData: DataRequiredAction,
+  xmlWithFI: ValidXmlWithFiDetailAction,
   formProvider: ReportElectionsFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: ReportElectionsView,
@@ -47,31 +47,23 @@ class ReportElectionsController @Inject() (
 
   def form(regime: String) = formProvider(regime)
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-      extractMessageSpecData(request.userAnswers) {
-        messageSpecData =>
+            val reportingPeriod = request.validXml.messageSpecData.reportingPeriod.getYear.toString
+            val regime = request.validXml.messageSpecData.messageType.toString
 
-          val reportingPeriod = messageSpecData.reportingPeriod.getYear.toString
-          val regime          = messageSpecData.messageType.toString
-          val name            = messageSpecData.fiNameFromFim
-
-          val preparedForm = request.userAnswers.get(ReportElectionsPage) match {
-            case None        => form(regime)
-            case Some(value) => form(regime).fill(value)
-          }
-          Ok(view(reportingPeriod, regime, name, preparedForm, mode))
-      }
+            val preparedForm = request.userAnswers.get(ReportElectionsPage) match {
+              case None => form(regime)
+              case Some(value) => form(regime).fill(value)
+            }
+            Ok(view(reportingPeriod, regime, request.fi.FIName, preparedForm, mode))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
     implicit request =>
-      extractMessageSpecData(request.userAnswers) {
-        messageSpecData =>
-          val reportingPeriod = messageSpecData.reportingPeriod.getYear.toString
-          val regime          = messageSpecData.messageType.toString
-          val name            = messageSpecData.fiNameFromFim
-
+          val reportingPeriod = request.validXml.messageSpecData.reportingPeriod.getYear.toString
+          val regime          = request.validXml.messageSpecData.messageType.toString
+          val name            =  request.fi.FIName
           form(regime)
             .bindFromRequest()
             .fold(
@@ -83,5 +75,5 @@ class ReportElectionsController @Inject() (
                 } yield Redirect(navigator.nextPage(ReportElectionsPage, mode, updatedAnswers))
             )
       }
-  }
+  
 }

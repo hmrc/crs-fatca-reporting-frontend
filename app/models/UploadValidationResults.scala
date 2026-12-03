@@ -16,7 +16,6 @@
 
 package models
 
-import models.fileDetails.ContactInfo
 import play.api.libs.json.*
 import play.api.mvc.QueryStringBindable
 
@@ -64,13 +63,7 @@ case class MessageSpecData(messageType: MessageType,
                            reportingFIName: Option[String],
                            reportingPeriod: LocalDate,
                            giin: Option[String] = None,
-                           fiNameFromFim: String,
                            electionsRequired: Boolean,
-                           isFiUser: Boolean,
-                           fiPrimaryContact: Option[ContactInfo] = None,
-                           fiSecondaryContact: Option[ContactInfo] = None,
-                           subscriptionPrimaryContact: ContactInfo,
-                           subscriptionSecondaryContact: Option[ContactInfo] = None
 )
 
 object MessageSpecData {
@@ -91,13 +84,7 @@ object MessageSpecData {
         reportingFIName              <- (json \ "reportingFIName").validateOpt[String]
         reportingPeriod              <- (json \ "reportingPeriod").validate[LocalDate]
         giin                         <- (json \ "giin").validateOpt[String]
-        fiNameFromFim                <- (json \ "fiNameFromFim").validate[String]
         electionsRequired            <- (json \ "electionsRequired").validate[Boolean]
-        isFiUser                     <- (json \ "isFiUser").validate[Boolean]
-        fiPrimaryContact             <- (json \ "fiPrimaryContact").validateOpt[ContactInfo]
-        fiSecondaryContact           <- (json \ "fiSecondaryContact").validateOpt[ContactInfo]
-        subscriptionPrimaryContact   <- (json \ "subscriptionPrimaryContact").validate[ContactInfo]
-        subscriptionSecondaryContact <- (json \ "subscriptionSecondaryContact").validateOpt[ContactInfo]
         reportTypeValue <- messageType match {
           case CRS   => summon[Reads[CRSReportType]].reads(JsString(reportType))
           case FATCA => summon[Reads[FATCAReportType]].reads(JsString(reportType))
@@ -110,13 +97,7 @@ object MessageSpecData {
         reportingFIName,
         reportingPeriod,
         giin,
-        fiNameFromFim,
-        electionsRequired,
-        isFiUser,
-        fiPrimaryContact,
-        fiSecondaryContact,
-        subscriptionPrimaryContact,
-        subscriptionSecondaryContact
+        electionsRequired
       )
 
     override def writes(messageSpecData: MessageSpecData): JsValue = {
@@ -133,13 +114,7 @@ object MessageSpecData {
         "reportingFIName"              -> messageSpecData.reportingFIName,
         "reportingPeriod"              -> messageSpecData.reportingPeriod,
         "giin"                         -> messageSpecData.giin,
-        "fiNameFromFim"                -> messageSpecData.fiNameFromFim,
         "electionsRequired"            -> messageSpecData.electionsRequired,
-        "isFiUser"                     -> messageSpecData.isFiUser,
-        "fiPrimaryContact"             -> messageSpecData.fiPrimaryContact,
-        "fiSecondaryContact"           -> messageSpecData.fiSecondaryContact,
-        "subscriptionPrimaryContact"   -> messageSpecData.subscriptionPrimaryContact,
-        "subscriptionSecondaryContact" -> messageSpecData.subscriptionSecondaryContact
       )
     }
   }

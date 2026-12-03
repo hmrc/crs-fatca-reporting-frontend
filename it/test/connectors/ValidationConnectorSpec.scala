@@ -53,13 +53,7 @@ class ValidationConnectorSpec extends AnyFreeSpec with ISpecBase {
         reportingFIName = Some("Test FI"),
         reportingPeriod = LocalDate.parse("2024-01-01"),
         giin = Some("GIIN123"),
-        fiNameFromFim = "fi-name",
-        electionsRequired = true,
-        isFiUser = true,
-        fiPrimaryContact = Some(ContactInfo("testfiPrimaryUser","fiPrimary@email.com")),
-        fiSecondaryContact = Some(ContactInfo("testfiSecondaryUser","fiSecondary@email.com")),
-        subscriptionPrimaryContact = ContactInfo("testUser","test@email.com"),
-        subscriptionSecondaryContact = Some(ContactInfo("testSecondaryUser","secondarySub@email.com"))
+        electionsRequired = true
       )
     }
 
@@ -166,13 +160,7 @@ class ValidationConnectorSpec extends AnyFreeSpec with ISpecBase {
         |    "reportingFIName": "Test FI",
         |    "reportingPeriod": "2024-01-01",
         |    "giin": "GIIN123",
-        |    "fiNameFromFim": "fi-name",
         |    "electionsRequired": true,
-        |    "isFiUser": true,
-        |    "fiPrimaryContact":{"name": "testfiPrimaryUser","email":"fiPrimary@email.com"},
-        |    "fiSecondaryContact":{"name": "testfiSecondaryUser","email":"fiSecondary@email.com"},
-        |    "subscriptionPrimaryContact":{"name": "testUser","email":"test@email.com"},
-        |    "subscriptionSecondaryContact":{"name": "testSecondaryUser","email":"secondarySub@email.com"}
         |  }
         |}
             """.stripMargin

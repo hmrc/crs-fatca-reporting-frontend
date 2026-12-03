@@ -20,7 +20,6 @@ import controllers.actions.*
 import forms.ElectCrsContractFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.ValidXMLPage
 import pages.elections.crs.ElectCrsContractPage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -37,6 +36,7 @@ class ElectCrsContractController @Inject() (
   navigator: Navigator,
   identify: IdentifierAction,
   getData: DataRetrievalAction,
+  xmlWithFI: ValidXmlWithFiDetailAction,
   requireData: DataRequiredAction,
   formProvider: ElectCrsContractFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -47,36 +47,26 @@ class ElectCrsContractController @Inject() (
 
   val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validXmlData) =>
-          val messageSpecData = validXmlData.messageSpecData
           val preparedForm = request.userAnswers.get(ElectCrsContractPage) match {
             case None        => form
             case Some(value) => form.fill(value)
           }
-          Ok(view(messageSpecData.fiNameFromFim, preparedForm, mode))
-        case _ => Redirect(controllers.routes.PageUnavailableController.onPageLoad().url)
-      }
+          Ok(view(request.fi.FIName, preparedForm, mode))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validXmlData) =>
-          val messageSpecData = validXmlData.messageSpecData
           form
             .bindFromRequest()
             .fold(
-              formWithErrors => Future.successful(BadRequest(view(messageSpecData.fiNameFromFim, formWithErrors, mode))),
+              formWithErrors => Future.successful(BadRequest(view(request.fi.FIName, formWithErrors, mode))),
               value =>
                 for {
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(ElectCrsContractPage, value))
                   _              <- sessionRepository.set(updatedAnswers)
                 } yield Redirect(navigator.nextPage(ElectCrsContractPage, mode, updatedAnswers))
             )
-        case _ => Future.successful(Redirect(controllers.routes.PageUnavailableController.onPageLoad().url))
       }
-  }
 }

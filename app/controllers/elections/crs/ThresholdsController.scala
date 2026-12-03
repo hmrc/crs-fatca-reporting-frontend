@@ -18,10 +18,8 @@ package controllers.elections.crs
 
 import controllers.actions.*
 import forms.elections.crs.ThresholdsFormProvider
-import models.UserAnswers.extractMessageSpecData
-import models.{Mode, UserAnswers}
+import models.Mode
 import navigation.Navigator
-import pages.ValidXMLPage
 import pages.elections.crs.ThresholdsPage
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -39,6 +37,7 @@ class ThresholdsController @Inject() (
   identify: IdentifierAction,
   getData: DataRetrievalAction,
   requireData: DataRequiredAction,
+  xmlWithFI: ValidXmlWithFiDetailAction,
   formProvider: ThresholdsFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: ThresholdsView
@@ -48,45 +47,26 @@ class ThresholdsController @Inject() (
 
   val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case None =>
-          Redirect(controllers.routes.PageUnavailableController.onPageLoad())
-        case Some(_) =>
-          extractMessageSpecData(request.userAnswers) {
-            messageSpecData =>
-
-              val fiName = messageSpecData.fiNameFromFim
-
               val preparedForm = request.userAnswers.get(ThresholdsPage) match {
                 case None        => form
                 case Some(value) => form.fill(value)
               }
-              Ok(view(fiName, preparedForm, mode))
-          }
-      }
+              Ok(view(request.fi.FIName, preparedForm, mode))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validXmlData) =>
-          val messageSpecData = validXmlData.messageSpecData
-          val reportingFIName = messageSpecData.fiNameFromFim
-
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(reportingFIName, formWithErrors, mode))),
-              value =>
-                for {
-                  updatedAnswers <- Future.fromTry(request.userAnswers.set(ThresholdsPage, value))
-                  _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(navigator.nextPage(ThresholdsPage, mode, updatedAnswers))
-            )
-        case None =>
-          Future.successful(Redirect(controllers.routes.PageUnavailableController.onPageLoad()))
-      }
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(request.fi.FIName, formWithErrors, mode))),
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(ThresholdsPage, value))
+              _ <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(ThresholdsPage, mode, updatedAnswers))
+        )
   }
 }

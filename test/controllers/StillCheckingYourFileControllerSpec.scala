@@ -21,11 +21,12 @@ import config.FrontendAppConfig
 import connectors.FileDetailsConnector
 import models.CRSReportType.NewInformation
 import models.fileDetails.BusinessRuleErrorCode.{FailedSchemaValidationCrs, FailedSchemaValidationFatca}
-import models.fileDetails.{FileErrors, FileValidationErrors}
+import models.fileDetails.{FiId, FileErrors, FileValidationErrors}
 import models.submission.ConversationId
 import models.submission.fileDetails.*
+import models.subscription.SubscriptionId
 import models.{CRS, FATCA, MessageSpecData, UserAnswers}
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.when
 import org.scalactic.Prettifier.default
 import pages.{ConversationIdPage, ValidXMLPage}
@@ -33,7 +34,7 @@ import play.api.inject
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import services.FileDetailsService
+import services.{FiService, FileDetailsService}
 import uk.gov.hmrc.http.HeaderCarrier
 import viewmodels.FileCheckViewModel
 import views.html.StillCheckingYourFileView
@@ -44,6 +45,7 @@ class StillCheckingYourFileControllerSpec extends SpecBase {
 
   val mockFileDetailsConnector: FileDetailsConnector = mock[FileDetailsConnector]
   val mockFileDetailsService: FileDetailsService     = mock[FileDetailsService]
+  val mockFiService     : FiService     = mock[FiService]
   lazy val pageUnavailableUrl: String                = controllers.routes.PageUnavailableController.onPageLoad().url
   val hardcodedFiName                                = "testFiName"
   val exampleGiin                                    = "8Q298C.00000.LE.340"
@@ -52,12 +54,14 @@ class StillCheckingYourFileControllerSpec extends SpecBase {
 
   val ua: UserAnswers =
     emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(messageSpecData))
-
+  val fi = getTestFileDetails()
   "StillCheckingYourFIle Controller" - {
 
     "must redirect to file passed check controller when file status is accepted" in {
       val validUserAnswers = ua.withPage(ConversationIdPage, conversationId)
-
+      when(mockFiService.getFi(eqTo(SubscriptionId("subID")), eqTo(FiId(fi.sendingCompanyIn)))(using any[HeaderCarrier])).thenReturn(
+        Future.successful(fi)
+      )
       val application = applicationBuilder(userAnswers = Some(validUserAnswers))
         .overrides(
           bind[FileDetailsConnector].toInstance(mockFileDetailsConnector)
