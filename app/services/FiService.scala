@@ -23,27 +23,11 @@ import models.subscription.SubscriptionId
 import models.{NoResultFound, UnExpectedResponse, UnexpectedJsResult}
 import play.api.libs.json.Json
 import uk.gov.hmrc.http.HeaderCarrier
-import uk.gov.hmrc.http.HttpErrorFunctions.is2xx
-
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class FiService @Inject() (connector: FinancialInstitutionsConnector)(implicit ec: ExecutionContext) {
 
   def getFi(id: SubscriptionId, fiId: FiId)(using HeaderCarrier): Future[FIDetail] =
-    connector
-      .getFi(id, fiId)
-      .flatMap {
-        case res if is2xx(res.status) =>
-          (Json.parse(res.body) \ "ViewFIDetails" \ "ResponseDetails" \ "FIDetails")
-            .validate[FIDetail]
-            .fold(
-              errors => Future.failed(UnexpectedJsResult),
-              value => Future.successful(value)
-            )
-        case res if res.status == 422 && (Json.parse(res.body) \ "errorDetail" \ "errorCode").as[String] == "001" => Future.failed(NoResultFound)
-        case res =>
-          Future.failed(UnExpectedResponse)
-      }
-
+    connector.getFi(id, fiId)
 }
