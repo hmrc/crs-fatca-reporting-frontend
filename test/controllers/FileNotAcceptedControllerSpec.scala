@@ -18,11 +18,11 @@ package controllers
 
 import base.SpecBase
 import models.CRSReportType.TestData
+import models.{CRS, FATCA}
+import pages.ValidXMLPage
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import views.html.FileNotAcceptedView
-import models.{CRS, FATCA}
-import pages.ValidXMLPage
 
 class FileNotAcceptedControllerSpec extends SpecBase {
 

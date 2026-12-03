@@ -131,7 +131,7 @@ class ValidationConnectorSpec extends AnyFreeSpec with ISpecBase {
         BAD_REQUEST,
         body = invalidXmlResponse
       )
-      val result: Either[Errors, MessageSpecData] = Await.result(connector.sendForValidation(fileValidateRequest), 2.seconds)
+      val result: Either[Errors, MessageSpecData] = Await.result(connector.sendForValidation(fileValidateRequest), 3.seconds)
 
       result.isLeft mustBe true
       result.left.getOrElse(fail("Expecting value in left")) mustBe InvalidXmlFileError

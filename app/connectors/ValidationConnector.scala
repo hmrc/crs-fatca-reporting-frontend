@@ -36,12 +36,13 @@ import models.{
   VoidReportError
 }
 import play.api.Logging
-import play.api.http.Status.OK
+import play.api.http.Status.{BAD_REQUEST, OK}
 import play.api.libs.json.Json
 import play.api.libs.ws.writeableOf_JsValue
 import uk.gov.hmrc.http.client.HttpClientV2
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, StringContextOps}
 import uk.gov.hmrc.http.HttpReads.Implicits.readRaw
+
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.control.NonFatal
@@ -60,6 +61,9 @@ class ValidationConnector @Inject() (http: HttpClientV2, config: FrontendAppConf
           response.status match {
             case OK =>
               handleResponse(response)
+            case BAD_REQUEST if response.body.contains("InvalidXml") =>
+              logger.error(s"XML parsing failed- backend returned: ${response.body}")
+              Left(InvalidXmlFileError)
             case status =>
               logger.warn(s"Unexpected response status $status: ${response.body}")
               Left(NonFatalErrors(s"Unexpected response status $status: ${response.body}"))

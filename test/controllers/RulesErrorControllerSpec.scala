@@ -17,7 +17,7 @@
 package controllers
 
 import base.SpecBase
-import models.fileDetails.{ContactInfo, FileDetails}
+import models.fileDetails.FileDetails
 import models.submission.ConversationId
 import models.submission.fileDetails.{Pending, Rejected}
 import models.{CRS, CRSReportType}

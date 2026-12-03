@@ -17,7 +17,7 @@
 package utils
 
 import base.SpecBase
-import models.fileDetails.{ContactInfo, FileDetails}
+import models.fileDetails.FileDetails
 import models.submission.ConversationId
 import models.submission.fileDetails.Accepted
 import models.{CRS, CRSReportType}
