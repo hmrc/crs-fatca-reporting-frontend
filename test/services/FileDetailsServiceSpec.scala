@@ -51,9 +51,7 @@ class FileDetailsServiceSpec extends SpecBase {
     reportingPeriod = reportingDate,
     messageType = CRS,
     reportType = CRSReportType.TestData,
-    isFiUser = true,
-    fiNameFromFim = "Test FI Name",
-    subscriptionPrimaryContact = ContactInfo("testUser", "some@email.com"),
+    isManual = true,
     sendingCompanyIn = "some-company-in"
   )
 

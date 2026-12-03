@@ -97,7 +97,7 @@ class SubmissionsChecksViewSpec extends SpecBase with GuiceOneAppPerSuite with I
             _id = conversationId,
             enrolmentId = "XACBC0000123456",
             messageRefId = "GBXACBC12345678",
-            reportingEntityName = Some("Test Entity"),
+            reportingEntityName = Some("Test FI Name"),
             status = models.submission.fileDetails.Accepted,
             name = "test-file.xml",
             submitted = submittedTime,
@@ -105,12 +105,7 @@ class SubmissionsChecksViewSpec extends SpecBase with GuiceOneAppPerSuite with I
             reportingPeriod = reportingDate,
             messageType = CRS,
             reportType = CRSReportType.TestData,
-            isFiUser = true,
-            fiNameFromFim = "Test FI Name",
-            fiPrimaryContact = Some(ContactInfo("testfiPrimaryUser", "fiPrimary@email.com")),
-            fiSecondaryContact = Some(ContactInfo("testfiSecondaryUser", "fiSecondary@email.com")),
-            subscriptionPrimaryContact = ContactInfo("testPrimaryUser", "test@email.com"),
-            subscriptionSecondaryContact = Some(ContactInfo("testSecondaryUser", "secondarySub@email.com")),
+            isManual = true,
             sendingCompanyIn = "some-company-in"
           )
         ),

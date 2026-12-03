@@ -83,7 +83,7 @@ class SubmissionsChecksControllerSpec extends SpecBase {
 
 trait TestContext {
 
-  def fileDetailsResult = {
+  def fileDetailsResult: FileDetailsResult = {
     val submittedTime  = LocalDateTime.of(2026, 1, 6, 12, 13, 54)
     val reportingDate  = LocalDate.of(2027, 1, 1)
     val conversationId = ConversationId("conversation-123")
@@ -98,16 +98,11 @@ trait TestContext {
           status = models.submission.fileDetails.Accepted,
           name = "test-file.xml",
           submitted = submittedTime,
+          isManual = true,
           lastUpdated = submittedTime,
           reportingPeriod = reportingDate,
           messageType = CRS,
           reportType = CRSReportType.TestData,
-          isFiUser = true,
-          fiNameFromFim = "Test FI Name",
-          fiPrimaryContact = Some(ContactInfo("testfiPrimaryUser", "fiPrimary@email.com")),
-          fiSecondaryContact = Some(ContactInfo("testfiSecondaryUser", "fiSecondary@email.com")),
-          subscriptionPrimaryContact = ContactInfo("testUser", "test@email.com"),
-          subscriptionSecondaryContact = Some(ContactInfo("testSecondaryUser", "secondarySub@email.com")),
           sendingCompanyIn = "some-company-in"
         )
       ),

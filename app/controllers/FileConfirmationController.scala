@@ -16,12 +16,15 @@
 
 package controllers
 
+import cats.data.OptionT
+import cats.data.OptionT.*
 import controllers.actions.*
-import models.fileDetails.{FileDetails, FileDetailsModel}
+import models.fileDetails.{FiId, FileDetailsModel}
 import models.submission.ConversationId
+import models.subscription.SubscriptionId
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import services.FileDetailsService
+import services.{FiService, FileDetailsService, SubscriptionService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.DateTimeFormats.dateFormatterForFileConfirmation
 import utils.{createManageElectionsPath, DateTimeFormats}
@@ -34,6 +37,8 @@ import scala.concurrent.{ExecutionContext, Future}
 class FileConfirmationController @Inject() (
   override val messagesApi: MessagesApi,
   identify: IdentifierAction,
+  subscriptionService: SubscriptionService,
+  fiService: FiService,
   fileDetailsService: FileDetailsService,
   val controllerComponents: MessagesControllerComponents,
   view: FileConfirmationView
@@ -43,35 +48,37 @@ class FileConfirmationController @Inject() (
 
   def onPageLoad(conversationId: String): Action[AnyContent] = identify.async {
     implicit request =>
-      fileDetailsService.getFileDetails(ConversationId(conversationId)) flatMap {
-        case Some(fileDetails) =>
-          val fileDetailsModel = FileDetailsModel(fileDetails)
-          val date             = fileDetailsModel.submitted.format(dateFormatterForFileConfirmation())
-          val time             = DateTimeFormats.formatTimeForFileConfirmation(fileDetailsModel.submitted)
+      val subscriptionId = SubscriptionId(request.fatcaId)
+      (for {
+        maybeFile           <- liftF(fileDetailsService.getFileDetails(ConversationId(conversationId)))
+        fileDetailFromMongo <- fromOption[Future](maybeFile)
+        subscription        <- liftF(subscriptionService.getSubscription(subscriptionId))
+        fiDetail            <- liftF(fiService.getFi(subscriptionId, FiId(fileDetailFromMongo.sendingCompanyIn)))
+      } yield
+        val fileDetailsModel = FileDetailsModel(fileDetailFromMongo, fiDetail.FIName)
+        val date             = fileDetailsModel.submitted.format(dateFormatterForFileConfirmation())
+        val time             = DateTimeFormats.formatTimeForFileConfirmation(fileDetailsModel.submitted)
 
-          val fileSummary                = FileConfirmationViewModel.getSummaryRows(fileDetailsModel)
-          val primaryContactEmail        = fileDetails.subscriptionPrimaryContact.email
-          val mayBeSecondaryContactEmail = fileDetails.subscriptionSecondaryContact.map(_.email)
-          val paraContent =
-            if (fileDetails.isFiUser) {
-              FileConfirmationViewModel.getEmailParagraphForFI(primaryContactEmail, mayBeSecondaryContactEmail)
-            } else {
-              val maybeFIPrimaryContactEmail   = fileDetails.fiPrimaryContact.map(_.email)
-              val maybeFISecondaryContactEmail = fileDetails.fiSecondaryContact.map(_.email)
-              FileConfirmationViewModel.getEmailParagraphForNonFI(
-                primaryContactEmail,
-                mayBeSecondaryContactEmail,
-                maybeFIPrimaryContactEmail,
-                maybeFISecondaryContactEmail
-              )
-            }
-          val hasElectionFailed: Boolean = fileDetails.electionSubmitted.contains(false)
-
-          Future.successful(
-            Ok(view(fileSummary, paraContent, date, time, hasElectionFailed, fileDetails.fiNameFromFim, createManageElectionsPath(fileDetails)))
-          )
-        case _ =>
-          Future.successful(Redirect(controllers.routes.PageUnavailableController.onPageLoad().url))
-      }
+        val fileSummary                = FileConfirmationViewModel.getSummaryRows(fileDetailsModel)
+        val primaryContactEmail        = subscription.success.crfaSubscriptionDetails.primaryContact.email
+        val mayBeSecondaryContactEmail = subscription.success.crfaSubscriptionDetails.secondaryContact.map(_.email)
+        val paraContent =
+          if (fiDetail.IsFIUser) {
+            FileConfirmationViewModel.getEmailParagraphForFI(primaryContactEmail, mayBeSecondaryContactEmail)
+          } else {
+            val maybeFIPrimaryContactEmail   = fiDetail.PrimaryContactDetails.map(_.EmailAddress)
+            val maybeFISecondaryContactEmail = fiDetail.SecondaryContactDetails.map(_.EmailAddress)
+            FileConfirmationViewModel.getEmailParagraphForNonFI(
+              primaryContactEmail,
+              mayBeSecondaryContactEmail,
+              maybeFIPrimaryContactEmail,
+              maybeFISecondaryContactEmail
+            )
+          }
+        val hasElectionFailed: Boolean = fileDetailFromMongo.electionSubmitted.contains(false)
+        Ok(view(fileSummary, paraContent, date, time, hasElectionFailed, fiDetail.FIName, createManageElectionsPath(fileDetailFromMongo)))
+      ).getOrElse(
+        Redirect(controllers.routes.PageUnavailableController.onPageLoad().url)
+      )
   }
 }

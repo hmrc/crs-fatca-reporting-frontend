@@ -94,12 +94,7 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
           reportingPeriod = reportingDate,
           messageType = CRS,
           reportType = CRSReportType.TestData,
-          isFiUser = true,
-          fiNameFromFim = "Test FI Name",
-          fiPrimaryContact = Some(ContactInfo("testfiPrimaryUser","fiPrimary@email.com")),
-          fiSecondaryContact = Some(ContactInfo("testfiSecondaryUser","fiSecondary@email.com")),
-          subscriptionPrimaryContact = ContactInfo("testUser","test@email.com"),
-          subscriptionSecondaryContact = Some(ContactInfo("testSecondaryUser","secondarySub@email.com")),
+          isManual = true,
           sendingCompanyIn = "some-company-in"
         )
 
@@ -174,12 +169,7 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
           reportingPeriod = reportingDate,
           messageType = CRS,
           reportType = CRSReportType.TestData,
-          isFiUser = true,
-          fiNameFromFim = "Test FI Name",
-          fiPrimaryContact = Some(ContactInfo("testfiPrimaryUser","fiPrimary@email.com")),
-          fiSecondaryContact = Some(ContactInfo("testfiSecondaryUser","fiSecondary@email.com")),
-          subscriptionPrimaryContact = ContactInfo("testUser","test@email.com"),
-          subscriptionSecondaryContact = Some(ContactInfo("testSecondaryUser","secondarySub@email.com")),
+          isManual = true,
           sendingCompanyIn = "some-company-in"
         ),
           FileDetails(
@@ -194,12 +184,7 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
             reportingPeriod = reportingDate,
             messageType = CRS,
             reportType = CRSReportType.TestData,
-            isFiUser = true,
-            fiNameFromFim = "Test FI Name",
-            fiPrimaryContact = Some(ContactInfo("testfiPrimaryUser","fiPrimary@email.com")),
-            fiSecondaryContact = Some(ContactInfo("testfiSecondaryUser","fiSecondary@email.com")),
-            subscriptionPrimaryContact = ContactInfo("testUser","test@email.com"),
-            subscriptionSecondaryContact = Some(ContactInfo("testSecondaryUser","secondarySub@email.com")),
+            isManual = true,
             sendingCompanyIn = "some-company-in"
           )
         ), pages = 1)

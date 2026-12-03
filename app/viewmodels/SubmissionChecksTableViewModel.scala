@@ -18,7 +18,7 @@ package viewmodels
 
 import models.fileDetails.BusinessRuleErrorCode.{FailedSchemaValidationCrs, FailedSchemaValidationFatca}
 import models.fileDetails.{FileDetailsResult, FileValidationErrors}
-import models.submission.fileDetails.{Accepted, FileStatus, NotAccepted, Pending, Rejected, RejectedSDES, RejectedSDESVirus}
+import models.submission.fileDetails.*
 import viewmodels.NextStepLink.GotoConfirmation
 
 import java.time.format.DateTimeFormatter

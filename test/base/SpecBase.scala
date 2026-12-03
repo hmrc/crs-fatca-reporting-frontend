@@ -18,7 +18,16 @@ package base
 
 import controllers.actions.*
 import generators.Generators
-import models.fileDetails.{ContactInfo, FileDetails, FileValidationErrors}
+import models.subscription.{
+  ContactInformation,
+  CrfaSubscriptionDetails,
+  DisplayResponseDetail,
+  DisplaySubscriptionResponse,
+  OrganisationDetails,
+  ReadSubscriptionRequest,
+  SubscriptionId
+}
+import models.fileDetails.{ContactInfo, FiId, FileDetails, FileValidationErrors}
 import models.submission.fileDetails.{FileStatus, Pending}
 import models.submission.{ConversationId, GiinAndElectionDBStatus}
 import models.{CRS, CRSReportType, FATCA, FATCAReportType, MessageSpecData, MessageType, ReportType, UserAnswers, ValidatedFileData}
@@ -86,6 +95,22 @@ trait SpecBase
       subscriptionPrimaryContact = ContactInfo("testUser", "test@email.com")
     )
 
+  val subscriptionID          = SubscriptionId("testSubscriptionID")
+  val fiId                    = FiId("testFi")
+  val readSubscriptionRequest = ReadSubscriptionRequest(subscriptionID.value)
+
+  val subscriptionResponse = DisplaySubscriptionResponse(
+    DisplayResponseDetail(
+      CrfaSubscriptionDetails(
+        subscriptionID.value,
+        Some("testBusinessNames"),
+        true,
+        ContactInformation(OrganisationDetails("testUser"), "testemail@test.com", None, None),
+        None
+      )
+    )
+  )
+
   def getTestFileDetails(
     conversationId: ConversationId = ConversationId("test-conversation-id"),
     enrolmentId: String = "someenrolmentId",
@@ -98,12 +123,7 @@ trait SpecBase
     reportingPeriod: LocalDate = LocalDate.of(2026, 1, 1),
     messageType: MessageType = CRS,
     reportType: ReportType = CRSReportType.NewInformation,
-    fiNameFromFim: String = "fi-name",
-    isFiUser: Boolean = true,
-    fiPrimaryContact: Option[ContactInfo] = None,
-    fiSecondaryContact: Option[ContactInfo] = None,
-    subscriptionPrimaryContact: ContactInfo = ContactInfo("testuser", "test@email.com"),
-    subscriptionSecondaryContact: Option[ContactInfo] = None,
+    isManual: Boolean = true,
     errors: Option[FileValidationErrors] = None,
     giinAndElectionDBStatus: Option[GiinAndElectionDBStatus] = None,
     sendingCompanyIN: String = "Some-company-in"
@@ -120,12 +140,7 @@ trait SpecBase
       reportingPeriod = reportingPeriod,
       messageType = messageType,
       reportType = reportType,
-      fiNameFromFim = fiNameFromFim,
-      isFiUser = isFiUser,
-      fiPrimaryContact = fiPrimaryContact,
-      fiSecondaryContact = fiSecondaryContact,
-      subscriptionPrimaryContact = subscriptionPrimaryContact,
-      subscriptionSecondaryContact = subscriptionSecondaryContact,
+      isManual = true,
       errors = errors,
       sendingCompanyIn = sendingCompanyIN
     )

@@ -53,6 +53,8 @@ trait ISpecBase extends GuiceOneServerPerSuite with ScalaFutures with WireMockHe
   def config: Map[String, String] = Map(
     "microservice.services.upscan.port"                 -> WireMockConstants.stubPort.toString,
     "microservice.services.crs-fatca-reporting.port"    -> WireMockConstants.stubPort.toString,
+    "microservice.services.crs-fatca-registration.port" -> WireMockConstants.stubPort.toString,
+    "microservice.services.crs-fatca-fi-management.port" -> WireMockConstants.stubPort.toString,
     "microservice.services.auth.host"                   -> WireMockConstants.stubHost,
     "microservice.services.auth.port"                   -> WireMockConstants.stubPort.toString,
     "mongodb.uri"                                       -> "mongodb://localhost:27017/crs-fatca-reporting-frontend",

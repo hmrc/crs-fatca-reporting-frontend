@@ -43,12 +43,7 @@ class UrlHelpersSpec extends SpecBase {
       reportingPeriod = reportingDate,
       messageType = CRS,
       reportType = CRSReportType.NewInformation,
-      isFiUser = true,
-      fiNameFromFim = "Test Company & Co.",
-      fiPrimaryContact = None,
-      fiSecondaryContact = None,
-      subscriptionPrimaryContact = ContactInfo("testUser", "test@email.com"),
-      subscriptionSecondaryContact = None,
+      isManual = true,
       electionSubmitted = Some(false),
       sendingCompanyIn = "123456789"
     )
