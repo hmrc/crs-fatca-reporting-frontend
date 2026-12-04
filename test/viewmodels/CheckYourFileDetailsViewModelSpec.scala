@@ -18,7 +18,6 @@ package viewmodels
 
 import base.SpecBase
 import controllers.routes
-import models.fileDetails.ContactInfo
 import models.{CRS, CRSReportType, CheckMode, FATCA, FATCAReportType, MessageSpecData, ValidatedFileData}
 import pages.elections.crs.*
 import pages.elections.fatca.{ElectFatcaThresholdsPage, TreasuryRegulationsPage}

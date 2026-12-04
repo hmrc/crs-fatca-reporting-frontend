@@ -49,11 +49,11 @@ class ThresholdsController @Inject() (
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-              val preparedForm = request.userAnswers.get(ThresholdsPage) match {
-                case None        => form
-                case Some(value) => form.fill(value)
-              }
-              Ok(view(request.fi.FIName, preparedForm, mode))
+      val preparedForm = request.userAnswers.get(ThresholdsPage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
+      Ok(view(request.fi.FIName, preparedForm, mode))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
@@ -65,7 +65,7 @@ class ThresholdsController @Inject() (
           value =>
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(ThresholdsPage, value))
-              _ <- sessionRepository.set(updatedAnswers)
+              _              <- sessionRepository.set(updatedAnswers)
             } yield Redirect(navigator.nextPage(ThresholdsPage, mode, updatedAnswers))
         )
   }

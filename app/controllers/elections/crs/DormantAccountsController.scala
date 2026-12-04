@@ -50,24 +50,24 @@ class DormantAccountsController @Inject() (
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-          val preparedForm = request.userAnswers.get(DormantAccountsPage) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
-          Ok(view(preparedForm, mode, request.fi.FIName))
+      val preparedForm = request.userAnswers.get(DormantAccountsPage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
+      Ok(view(preparedForm, mode, request.fi.FIName))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
     implicit request =>
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, request.fi.FIName))),
-              value =>
-                for {
-                  updatedAnswers <- Future.fromTry(request.userAnswers.set(DormantAccountsPage, value))
-                  _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(navigator.nextPage(DormantAccountsPage, mode, updatedAnswers))
-            )
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, request.fi.FIName))),
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(DormantAccountsPage, value))
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(DormantAccountsPage, mode, updatedAnswers))
+        )
   }
 }

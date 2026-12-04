@@ -17,7 +17,6 @@
 package models
 
 import base.SpecBase
-import models.fileDetails.ContactInfo
 import org.scalatest.matchers.should.Matchers.shouldBe
 import play.api.libs.json.Json
 

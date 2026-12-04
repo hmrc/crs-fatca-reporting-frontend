@@ -27,7 +27,7 @@ class DormantAccountsControllerISpec extends ISpecBehaviours {
   private val userAnswers     = emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(messageSpecData))
 
   "GET DormantAccountsController.onPageLoad" must {
-    behave like pageLoads(path = path, pageTitle = "dormantAccounts.title", userAnswers = userAnswers)
+    behave like pageLoads(path = path, pageTitle = "dormantAccounts.title", userAnswers = userAnswers, callsViewFi = true)
     behave like pageRedirectsWhenNotAuthorised(path)
   }
 
@@ -35,6 +35,6 @@ class DormantAccountsControllerISpec extends ISpecBehaviours {
     val requestBody: Map[String, Seq[String]] = Map("value" -> Seq("true"))
 
     behave like standardOnSubmit(path, requestBody)
-    behave like pageSubmits(path, "/report/elections/crs/thresholds", userAnswers, requestBody)
+    behave like pageSubmits(path, "/report/elections/crs/thresholds", userAnswers, requestBody, callsViewFi = true)
   }
 }

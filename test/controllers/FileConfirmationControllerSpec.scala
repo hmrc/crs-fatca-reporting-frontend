@@ -39,7 +39,7 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class FileConfirmationControllerSpec extends SpecBase {
 
-  val messageSpecData = getMessageSpecData(CRS, fiNameFromFim = "Some-fi-name", reportType = NewInformation)
+  val messageSpecData = getMessageSpecData(CRS, reportType = NewInformation)
 
   val ua: UserAnswers = emptyUserAnswers
     .withPage(ValidXMLPage, getValidatedFileData(messageSpecData))

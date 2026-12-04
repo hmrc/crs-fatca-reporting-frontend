@@ -26,5 +26,4 @@ case class ValidXmlDataWithFiDetailRequest[A](request: Request[A],
                                               fatcaId: String,
                                               validXml: ValidatedFileData,
                                               fi: FIDetail
-
 ) extends WrappedRequest[A](request)

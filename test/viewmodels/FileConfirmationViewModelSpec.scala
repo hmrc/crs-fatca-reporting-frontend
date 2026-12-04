@@ -42,8 +42,6 @@ class FileConfirmationViewModelSpec extends SpecBase {
       )
     ".getSummaryList" - {
       "must return the getSummaryList" in {
-        val fileDetails =
-          testFileDetailsModel.copy(isCrsNilReport = false)
 
         val expectedSummary = SummaryList(
           List(

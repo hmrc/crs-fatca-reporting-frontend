@@ -28,12 +28,11 @@ import views.html.FileFailedChecksView
 class FileFailedChecksControllerSpec extends SpecBase {
 
   "FileFailedChecks Controller" - {
-    val fiName         = "Test FI Name"
     val messageRefId   = "some-ref-id"
     val conversationId = "some-conversation-id"
     val ua: UserAnswers =
       emptyUserAnswers
-        .withPage(ValidXMLPage, getValidatedFileData(getMessageSpecData(FATCA, FATCAReportType.TestData, messageRefId = messageRefId, fiNameFromFim = fiName)))
+        .withPage(ValidXMLPage, getValidatedFileData(getMessageSpecData(FATCA, FATCAReportType.TestData, messageRefId = messageRefId)))
         .withPage(ConversationIdPage, ConversationId(conversationId))
 
     "must return OK and the correct view for a GET" in {

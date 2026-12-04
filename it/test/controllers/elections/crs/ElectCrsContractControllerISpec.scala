@@ -27,7 +27,7 @@ class ElectCrsContractControllerISpec extends ISpecBehaviours {
   private val userAnswers     = emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(messageSpecData))
 
   "GET ElectCrsContractController.onPageLoad" must {
-    behave like pageLoads(path = path, pageTitle = "electCrsContract.title", userAnswers = userAnswers)
+    behave like pageLoads(path = path, pageTitle = "electCrsContract.title", userAnswers = userAnswers, callsViewFi = true)
     behave like pageRedirectsWhenNotAuthorised(path)
   }
 
@@ -35,7 +35,7 @@ class ElectCrsContractControllerISpec extends ISpecBehaviours {
     val requestBody: Map[String, Seq[String]] = Map("value" -> Seq("true"))
 
     behave like standardOnSubmit(path, requestBody)
-    behave like pageSubmits(path, "/report/elections/crs/dormant-accounts", userAnswers, requestBody)
+    behave like pageSubmits(path, "/report/elections/crs/dormant-accounts", userAnswers, requestBody, callsViewFi = true)
   }
 
 }

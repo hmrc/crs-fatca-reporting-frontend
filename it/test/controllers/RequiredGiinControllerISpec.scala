@@ -28,7 +28,7 @@ class RequiredGiinControllerISpec extends ISpecBehaviours {
   private val userAnswers     = emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(messageSpecData))
 
   "GET RequiredGiinController.onPageLoad" must {
-    behave like pageLoads(path = path, pageTitle = "requiredGiin.title", userAnswers = userAnswers)
+    behave like pageLoads(path = path, pageTitle = "requiredGiin.title", userAnswers = userAnswers, callsViewFi = true)
     behave like pageRedirectsWhenNotAuthorised(path)
   }
 
@@ -36,6 +36,6 @@ class RequiredGiinControllerISpec extends ISpecBehaviours {
     val requestBody: Map[String, Seq[String]] = Map("value" -> Seq(exampleGiin))
 
     behave like standardOnSubmit(path, requestBody)
-    behave like pageSubmits(path, "/report-for-crs-and-fatca/report/check-your-file-details", userAnswers, requestBody)
+    behave like pageSubmits(path, "/report-for-crs-and-fatca/report/check-your-file-details", userAnswers, requestBody, callsViewFi = true)
   }
 }

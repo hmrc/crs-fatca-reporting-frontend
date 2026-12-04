@@ -49,31 +49,31 @@ class ReportElectionsController @Inject() (
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-            val reportingPeriod = request.validXml.messageSpecData.reportingPeriod.getYear.toString
-            val regime = request.validXml.messageSpecData.messageType.toString
+      val reportingPeriod = request.validXml.messageSpecData.reportingPeriod.getYear.toString
+      val regime          = request.validXml.messageSpecData.messageType.toString
 
-            val preparedForm = request.userAnswers.get(ReportElectionsPage) match {
-              case None => form(regime)
-              case Some(value) => form(regime).fill(value)
-            }
-            Ok(view(reportingPeriod, regime, request.fi.FIName, preparedForm, mode))
+      val preparedForm = request.userAnswers.get(ReportElectionsPage) match {
+        case None        => form(regime)
+        case Some(value) => form(regime).fill(value)
+      }
+      Ok(view(reportingPeriod, regime, request.fi.FIName, preparedForm, mode))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
     implicit request =>
-          val reportingPeriod = request.validXml.messageSpecData.reportingPeriod.getYear.toString
-          val regime          = request.validXml.messageSpecData.messageType.toString
-          val name            =  request.fi.FIName
-          form(regime)
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(reportingPeriod, regime, name, formWithErrors, mode))),
-              value =>
-                for {
-                  updatedAnswers <- Future.fromTry(request.userAnswers.set(ReportElectionsPage, value))
-                  _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(navigator.nextPage(ReportElectionsPage, mode, updatedAnswers))
-            )
-      }
-  
+      val reportingPeriod = request.validXml.messageSpecData.reportingPeriod.getYear.toString
+      val regime          = request.validXml.messageSpecData.messageType.toString
+      val name            = request.fi.FIName
+      form(regime)
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(reportingPeriod, regime, name, formWithErrors, mode))),
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(ReportElectionsPage, value))
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(ReportElectionsPage, mode, updatedAnswers))
+        )
+  }
+
 }

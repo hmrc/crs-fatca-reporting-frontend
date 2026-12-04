@@ -40,7 +40,7 @@ class ElectCrsCarfGrossProceedsControllerISpec extends ISpecBehaviours {
       pageTitle = expectedTitle,
       userAnswers = userAnswers,
       isPageTitleAsString = true
-    )
+      , callsViewFi = true)
 
     behave like pageRedirectsWhenNotAuthorised(path)
   }
@@ -56,6 +56,6 @@ class ElectCrsCarfGrossProceedsControllerISpec extends ISpecBehaviours {
       "/report/elections/crs/gross-proceeds",
       userAnswers.withPage(ElectCrsCarfGrossProceedsPage, true),
       requestBody
-    )
+      , callsViewFi = true)
   }
 }

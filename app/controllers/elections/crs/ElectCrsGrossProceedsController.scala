@@ -49,10 +49,8 @@ class ElectCrsGrossProceedsController @Inject() (
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-      val messageSpecData = request.validXml.messageSpecData
-
       val preparedForm = request.userAnswers.get(ElectCrsGrossProceedsPage) match {
-        case None => form
+        case None        => form
         case Some(value) => form.fill(value)
       }
       Ok(view(request.fi.FIName, preparedForm, mode))
@@ -60,15 +58,15 @@ class ElectCrsGrossProceedsController @Inject() (
 
   def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
     implicit request =>
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(request.fi.FIName, formWithErrors, mode))),
-              value =>
-                for {
-                  updatedAnswers <- Future.fromTry(request.userAnswers.set(ElectCrsGrossProceedsPage, value))
-                  _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(navigator.nextPage(ElectCrsGrossProceedsPage, mode, updatedAnswers))
-            )
-      }
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(request.fi.FIName, formWithErrors, mode))),
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(ElectCrsGrossProceedsPage, value))
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(ElectCrsGrossProceedsPage, mode, updatedAnswers))
+        )
+  }
 }

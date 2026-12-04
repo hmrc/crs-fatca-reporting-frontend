@@ -17,12 +17,11 @@
 package views
 
 import base.SpecBase
-import models.fileDetails.{ContactInfo, FileDetails, FileDetailsResult, FileValidationErrors}
+import models.fileDetails.{FileDetails, FileDetailsResult, FileValidationErrors}
 import models.submission.ConversationId
-import models.submission.fileDetails.{NotAccepted, Pending, Rejected, RejectedSDES, RejectedSDESVirus}
+import models.submission.fileDetails.*
 import models.{CRS, CRSReportType}
 import org.jsoup.Jsoup
-import org.jsoup.select.Elements
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import play.api.i18n.{Lang, Messages}
 import play.api.mvc.{AnyContent, MessagesControllerComponents}
@@ -30,7 +29,7 @@ import play.api.test.{FakeRequest, Injecting}
 import play.twirl.api.HtmlFormat
 import utils.ViewHelper
 import viewmodels.SubmissionChecksTableViewModel
-import views.html.{FileErrorView, SubmissionsChecksView}
+import views.html.SubmissionsChecksView
 
 import java.time.{LocalDate, LocalDateTime}
 

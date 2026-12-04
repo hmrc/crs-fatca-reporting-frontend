@@ -40,7 +40,7 @@ class ThresholdsControllerISpec extends ISpecBehaviours {
   private val routeFor2026OrLater   = "/report/elections/crs/carf-gross-proceeds"
 
   "GET ThresholdsController.onPageLoad" must {
-    behave like pageLoads(path = path, pageTitle = "elections.crs.thresholds.title", userAnswers = userAnswers2025)
+    behave like pageLoads(path = path, pageTitle = "elections.crs.thresholds.title", userAnswers = userAnswers2025, callsViewFi = true)
     behave like pageRedirectsWhenNotAuthorised(path)
   }
 
@@ -52,7 +52,7 @@ class ThresholdsControllerISpec extends ISpecBehaviours {
         redirectLocation = routeFor2025OrEarlier,
         ua = userAnswers2025,
         requestBody = requestBody
-      )
+        , callsViewFi = true)
     }
 
     "redirect to ElectCrsCarfGrossProceedsController when reporting period is 2026 or later" when {
@@ -61,7 +61,7 @@ class ThresholdsControllerISpec extends ISpecBehaviours {
         redirectLocation = routeFor2026OrLater,
         ua = userAnswers2026,
         requestBody = requestBody
-      )
+        , callsViewFi = true)
     }
 
     behave like standardOnSubmit(path, requestBody)

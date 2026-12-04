@@ -26,16 +26,17 @@ import play.api.mvc.Results.Redirect
 import play.api.mvc.{ActionRefiner, Result}
 import services.FiService
 import uk.gov.hmrc.http.HeaderCarrier
+import uk.gov.hmrc.play.http.HeaderCarrierConverter
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 trait ValidXmlWithFiDetailAction extends ActionRefiner[DataRequest, ValidXmlDataWithFiDetailRequest]
 
-class ValidXmlWithFiDetailActionImpl @Inject (fiService: FiService)(
-  implicit val executionContext: ExecutionContext, hc: HeaderCarrier) extends ValidXmlWithFiDetailAction {
+class ValidXmlWithFiDetailActionImpl @Inject() (fiService: FiService)(implicit val executionContext: ExecutionContext) extends ValidXmlWithFiDetailAction {
 
   override protected def refine[A](request: DataRequest[A]): Future[Either[Result, ValidXmlDataWithFiDetailRequest[A]]] =
+    implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
     (for {
       xmlDetails <- fromOption[Future](request.userAnswers.get(ValidXMLPage))
       fi         <- liftF(fiService.getFi(SubscriptionId(request.fatcaId), FiId(xmlDetails.messageSpecData.sendingCompanyIN)))

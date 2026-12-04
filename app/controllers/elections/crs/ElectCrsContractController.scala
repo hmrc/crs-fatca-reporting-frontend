@@ -49,24 +49,24 @@ class ElectCrsContractController @Inject() (
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-          val preparedForm = request.userAnswers.get(ElectCrsContractPage) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
-          Ok(view(request.fi.FIName, preparedForm, mode))
+      val preparedForm = request.userAnswers.get(ElectCrsContractPage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
+      Ok(view(request.fi.FIName, preparedForm, mode))
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
     implicit request =>
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(request.fi.FIName, formWithErrors, mode))),
-              value =>
-                for {
-                  updatedAnswers <- Future.fromTry(request.userAnswers.set(ElectCrsContractPage, value))
-                  _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(navigator.nextPage(ElectCrsContractPage, mode, updatedAnswers))
-            )
-      }
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(request.fi.FIName, formWithErrors, mode))),
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(ElectCrsContractPage, value))
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(ElectCrsContractPage, mode, updatedAnswers))
+        )
+  }
 }

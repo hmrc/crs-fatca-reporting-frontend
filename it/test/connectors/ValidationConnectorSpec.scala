@@ -160,7 +160,7 @@ class ValidationConnectorSpec extends AnyFreeSpec with ISpecBase {
         |    "reportingFIName": "Test FI",
         |    "reportingPeriod": "2024-01-01",
         |    "giin": "GIIN123",
-        |    "electionsRequired": true,
+        |    "electionsRequired": true
         |  }
         |}
             """.stripMargin

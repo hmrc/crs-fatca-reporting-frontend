@@ -63,7 +63,7 @@ case class MessageSpecData(messageType: MessageType,
                            reportingFIName: Option[String],
                            reportingPeriod: LocalDate,
                            giin: Option[String] = None,
-                           electionsRequired: Boolean,
+                           electionsRequired: Boolean
 )
 
 object MessageSpecData {
@@ -77,14 +77,14 @@ object MessageSpecData {
 
     override def reads(json: JsValue): JsResult[MessageSpecData] =
       for {
-        messageType                  <- (json \ "messageType").validate[MessageType]
-        reportType                   <- (json \ "reportType").validate[String]
-        sendingCompanyIN             <- (json \ "sendingCompanyIN").validate[String]
-        messageRefId                 <- (json \ "messageRefId").validate[String]
-        reportingFIName              <- (json \ "reportingFIName").validateOpt[String]
-        reportingPeriod              <- (json \ "reportingPeriod").validate[LocalDate]
-        giin                         <- (json \ "giin").validateOpt[String]
-        electionsRequired            <- (json \ "electionsRequired").validate[Boolean]
+        messageType       <- (json \ "messageType").validate[MessageType]
+        reportType        <- (json \ "reportType").validate[String]
+        sendingCompanyIN  <- (json \ "sendingCompanyIN").validate[String]
+        messageRefId      <- (json \ "messageRefId").validate[String]
+        reportingFIName   <- (json \ "reportingFIName").validateOpt[String]
+        reportingPeriod   <- (json \ "reportingPeriod").validate[LocalDate]
+        giin              <- (json \ "giin").validateOpt[String]
+        electionsRequired <- (json \ "electionsRequired").validate[Boolean]
         reportTypeValue <- messageType match {
           case CRS   => summon[Reads[CRSReportType]].reads(JsString(reportType))
           case FATCA => summon[Reads[FATCAReportType]].reads(JsString(reportType))
@@ -107,14 +107,14 @@ object MessageSpecData {
       }
 
       Json.obj(
-        "messageType"                  -> messageSpecData.messageType,
-        "reportType"                   -> reportType,
-        "sendingCompanyIN"             -> messageSpecData.sendingCompanyIN,
-        "messageRefId"                 -> messageSpecData.messageRefId,
-        "reportingFIName"              -> messageSpecData.reportingFIName,
-        "reportingPeriod"              -> messageSpecData.reportingPeriod,
-        "giin"                         -> messageSpecData.giin,
-        "electionsRequired"            -> messageSpecData.electionsRequired,
+        "messageType"       -> messageSpecData.messageType,
+        "reportType"        -> reportType,
+        "sendingCompanyIN"  -> messageSpecData.sendingCompanyIN,
+        "messageRefId"      -> messageSpecData.messageRefId,
+        "reportingFIName"   -> messageSpecData.reportingFIName,
+        "reportingPeriod"   -> messageSpecData.reportingPeriod,
+        "giin"              -> messageSpecData.giin,
+        "electionsRequired" -> messageSpecData.electionsRequired
       )
     }
   }

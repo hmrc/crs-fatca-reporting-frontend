@@ -17,7 +17,7 @@
 package controllers
 
 import base.SpecBase
-import models.fileDetails.{ContactInfo, FileDetails, FileDetailsResult}
+import models.fileDetails.{FileDetails, FileDetailsResult}
 import models.submission.ConversationId
 import models.{CRS, CRSReportType}
 import org.mockito.ArgumentMatchers.any

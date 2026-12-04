@@ -49,7 +49,7 @@ class CheckYourFileDetailsViewSpec extends SpecBase with GuiceOneAppPerSuite wit
     "should render page components with a summary list without election" in {
       val expectedFiName = "fi-name"
       val userAnswers =
-        emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(getMessageSpecData(CRS, CRSReportType.TestData, fiNameFromFim = expectedFiName)))
+        emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(getMessageSpecData(CRS, CRSReportType.TestData)))
       val viewModelHelper = CheckYourFileDetailsViewModel(userAnswers)(using messages(app))
       val fileDetails     = viewModelHelper.fileDetailsSummary
       val fiDetails       = viewModelHelper.financialInstitutionDetailsSummary
@@ -70,7 +70,7 @@ class CheckYourFileDetailsViewSpec extends SpecBase with GuiceOneAppPerSuite wit
     "should render page components with a summary list without election & required GIIN for FATCA" in {
       val expectedFiName = "fi-name"
       val userAnswers = emptyUserAnswers
-        .withPage(ValidXMLPage, getValidatedFileData(getMessageSpecData(FATCA, FATCAReportType.TestData, fiNameFromFim = expectedFiName)))
+        .withPage(ValidXMLPage, getValidatedFileData(getMessageSpecData(FATCA, FATCAReportType.TestData)))
         .withPage(RequiredGiinPage, "testGIINValue")
       val viewModelHelper = CheckYourFileDetailsViewModel(userAnswers)(using messages(app))
       val fileDetails     = viewModelHelper.fileDetailsSummary
@@ -93,7 +93,7 @@ class CheckYourFileDetailsViewSpec extends SpecBase with GuiceOneAppPerSuite wit
     "should render page components with a summary list with report election as false" in {
       val expectedFiName = "fi-name"
       val userAnswers = emptyUserAnswers
-        .withPage(ValidXMLPage, getValidatedFileData(getMessageSpecData(CRS, CRSReportType.TestData, fiNameFromFim = expectedFiName)))
+        .withPage(ValidXMLPage, getValidatedFileData(getMessageSpecData(CRS, CRSReportType.TestData)))
         .withPage(ReportElectionsPage, false)
       val viewModelHelper = CheckYourFileDetailsViewModel(userAnswers)(using messages(app))
       val fileDetails     = viewModelHelper.fileDetailsSummary
