@@ -53,7 +53,7 @@ class CheckYourFileDetailsControllerSpec extends SpecBase with Matchers {
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual
-          view(expectedFileDetails, expectedFIDetails, getMessageSpecData(CRS, CRSReportType.TestData).fiNameFromFim)(request, messagesApi).toString
+          view(expectedFileDetails, expectedFIDetails, fiForAction.FIName)(request, messagesApi).toString
       }
     }
   }

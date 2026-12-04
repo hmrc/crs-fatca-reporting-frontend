@@ -39,10 +39,9 @@ class ElectCrsCarfGrossProceedsControllerSpec extends SpecBase with MockitoSugar
 
   private def onwardRoute = Call("GET", "/foo")
 
-  private val mockFiName: String     = "Test Financial Institution"
   private val mockReportingYear: Int = LocalDate.now().getYear
 
-  private val mockMessageSpecData: MessageSpecData = getMessageSpecData(CRS, CRSReportType.TestData, fiNameFromFim = mockFiName)
+  private val mockMessageSpecData: MessageSpecData = getMessageSpecData(CRS, CRSReportType.TestData)
   private val requiredUserAnswers: UserAnswers     = emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(mockMessageSpecData))
 
   private val formProvider = new ElectCrsCarfGrossProceedsFormProvider()
@@ -64,7 +63,7 @@ class ElectCrsCarfGrossProceedsControllerSpec extends SpecBase with MockitoSugar
         val view = application.injector.instanceOf[ElectCrsCarfGrossProceedsView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(mockFiName, mockReportingYear, form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, mockReportingYear, form, NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -82,7 +81,7 @@ class ElectCrsCarfGrossProceedsControllerSpec extends SpecBase with MockitoSugar
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(mockFiName, mockReportingYear, form.fill(true), NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, mockReportingYear, form.fill(true), NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -128,7 +127,7 @@ class ElectCrsCarfGrossProceedsControllerSpec extends SpecBase with MockitoSugar
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(mockFiName, mockReportingYear, boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, mockReportingYear, boundForm, NormalMode)(request, messages(application)).toString
       }
     }
 

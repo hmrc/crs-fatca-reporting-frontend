@@ -36,21 +36,14 @@ import scala.concurrent.Future
 
 class ElectFatcaThresholdsControllerSpec extends SpecBase with MockitoSugar {
 
-  val formProvider            = new ElectFatcaThresholdsFormProvider()
-  val form: Form[Boolean]     = formProvider()
-  val fiName                  = "fi-name"
-  val reportingPeriodYear     = 2024
-  val reportingPeriod: String = reportingPeriodYear.toString
-  val fileName                = "test-file.xml"
-  val FileSize                = 100L
-  val FileChecksum            = "checksum"
-  val expectedFiName          = "fi-name"
+  val formProvider        = new ElectFatcaThresholdsFormProvider()
+  val form: Form[Boolean] = formProvider()
 
   lazy val electFatcaThresholdsRoute: String = controllers.elections.fatca.routes.ElectFatcaThresholdsController.onPageLoad(NormalMode).url
   lazy val pageUnavailableUrl: String        = controllers.routes.PageUnavailableController.onPageLoad().url
 
-  val fatcaValidatedFileData        = getValidatedFileData(getMessageSpecData(FATCA, FATCAReportType.TestData, fiNameFromFim = fiName))
-  val fatcaUserAnswers: UserAnswers = UserAnswers(userAnswersId).set(ValidXMLPage, fatcaValidatedFileData).success.value
+  val fatcaValidatedFileData: ValidatedFileData = getValidatedFileData(getMessageSpecData(FATCA, FATCAReportType.TestData))
+  val fatcaUserAnswers: UserAnswers             = UserAnswers(userAnswersId).set(ValidXMLPage, fatcaValidatedFileData).success.value
 
   "ElectFatcaThresholds Controller" - {
 
@@ -66,7 +59,7 @@ class ElectFatcaThresholdsControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[ElectFatcaThresholdsView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(fiName, form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, form, NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -98,7 +91,7 @@ class ElectFatcaThresholdsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(fiName, form.fill(true), NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, form.fill(true), NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -159,7 +152,7 @@ class ElectFatcaThresholdsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(fiName, boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, boundForm, NormalMode)(request, messages(application)).toString
       }
     }
   }

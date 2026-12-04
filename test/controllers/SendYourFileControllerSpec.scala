@@ -50,10 +50,10 @@ class SendYourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
   val hardcodedFiName                                = "testFiName"
   val exampleGiin                                    = "8Q298C.00000.LE.340"
   val conversationId: ConversationId                 = ConversationId("conversationId")
-  val messageSpecData: MessageSpecData               = getMessageSpecData(CRS, fiNameFromFim = hardcodedFiName, reportType = NewInformation)
+  val messageSpecData: MessageSpecData               = getMessageSpecData(CRS, reportType = NewInformation)
 
   val messageSpecDataFatca: MessageSpecData =
-    getMessageSpecData(giin = None, messageType = FATCA, fiNameFromFim = hardcodedFiName, reportType = FATCAReportType.TestData)
+    getMessageSpecData(giin = None, messageType = FATCA, reportType = FATCAReportType.TestData)
 
   val ua: UserAnswers =
     emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(messageSpecData))
@@ -86,12 +86,8 @@ class SendYourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
       }
 
       "must return OK and the correct view for a GET for FATCA and election not required and giin present" in {
-        val messageSpecDataLoc = getMessageSpecData(giin = Some("some-giin"),
-                                                    electionsRequired = false,
-                                                    messageType = FATCA,
-                                                    fiNameFromFim = hardcodedFiName,
-                                                    reportType = FATCAReportType.TestData
-        )
+        val messageSpecDataLoc =
+          getMessageSpecData(giin = Some("some-giin"), electionsRequired = false, messageType = FATCA, reportType = FATCAReportType.TestData)
         val ua: UserAnswers = emptyUserAnswers
           .withPage(
             ValidXMLPage,
@@ -136,7 +132,7 @@ class SendYourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
 
       "must return OK and the correct view for a GET for FATCA and election required and giin present" in {
         val messageSpecDataLoc =
-          getMessageSpecData(giin = Some("some-giin"), messageType = FATCA, fiNameFromFim = hardcodedFiName, reportType = FATCAReportType.TestData)
+          getMessageSpecData(giin = Some("some-giin"), messageType = FATCA, reportType = FATCAReportType.TestData)
         val ua: UserAnswers = emptyUserAnswers
           .withPage(
             ValidXMLPage,
@@ -276,7 +272,7 @@ class SendYourFileControllerSpec extends SpecBase with BeforeAndAfterEach {
       "must return an internal server error when required data is missing for a successful submission" in {
         val incompleteUA = emptyUserAnswers.withPage(
           ValidXMLPage,
-          getValidatedFileData(getMessageSpecData(CRS, fiNameFromFim = hardcodedFiName, reportType = NewInformation)).copy(fileName = "")
+          getValidatedFileData(getMessageSpecData(CRS, reportType = NewInformation)).copy(fileName = "")
         )
 
         val application = applicationBuilder(userAnswers = Some(incompleteUA))

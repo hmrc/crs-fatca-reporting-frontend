@@ -20,7 +20,6 @@ import controllers.actions.*
 import forms.elections.fatca.TreasuryRegulationsFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.ValidXMLPage
 import pages.elections.fatca.TreasuryRegulationsPage
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -38,6 +37,7 @@ class TreasuryRegulationsController @Inject() (
   navigator: Navigator,
   identify: IdentifierAction,
   getData: DataRetrievalAction,
+  xmlWithFI: ValidXmlWithFiDetailAction,
   requireData: DataRequiredAction,
   formProvider: TreasuryRegulationsFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -48,43 +48,26 @@ class TreasuryRegulationsController @Inject() (
 
   val form: Form[Boolean] = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validateFileData) =>
-          val messageSpecData = validateFileData.messageSpecData
-          val fiName          = messageSpecData.fiNameFromFim
-
-          val preparedForm = request.userAnswers.get(TreasuryRegulationsPage) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
-
-          Ok(view(preparedForm, mode, fiName))
-        case _ =>
-          Redirect(controllers.routes.PageUnavailableController.onPageLoad().url)
+      val preparedForm = request.userAnswers.get(TreasuryRegulationsPage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
       }
+      Ok(view(preparedForm, mode, request.fi.FIName))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validateFileData) =>
-          val messageSpecData = validateFileData.messageSpecData
-          val fiName          = messageSpecData.fiNameFromFim
-
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, fiName))),
-              value =>
-                for {
-                  updatedAnswers <- Future.fromTry(request.userAnswers.set(TreasuryRegulationsPage, value))
-                  _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(navigator.nextPage(TreasuryRegulationsPage, mode, updatedAnswers))
-            )
-        case _ =>
-          Future.successful(Redirect(controllers.routes.PageUnavailableController.onPageLoad().url))
-      }
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, request.fi.FIName))),
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(TreasuryRegulationsPage, value))
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(TreasuryRegulationsPage, mode, updatedAnswers))
+        )
   }
 }

@@ -18,13 +18,14 @@ package controllers.elections.crs
 
 import base.SpecBase
 import forms.ElectCrsContractFormProvider
-import models.{CRS, CRSReportType, NormalMode}
+import models.{CRS, CRSReportType, MessageSpecData, NormalMode}
 import navigation.{FakeNavigator, Navigator}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.ValidXMLPage
 import pages.elections.crs.ElectCrsContractPage
+import play.api.data.Form
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -38,14 +39,12 @@ class ElectCrsContractControllerSpec extends SpecBase with MockitoSugar {
 
   def onwardRoute = Call("GET", "/foo")
 
-  val formProvider = new ElectCrsContractFormProvider()
-  val form         = formProvider()
-  val fiNameFM     = "testFIFromFM"
+  val formProvider                     = new ElectCrsContractFormProvider()
+  val form: Form[Boolean]              = formProvider()
+  val messageSpecData: MessageSpecData = getMessageSpecData(CRS, CRSReportType.TestData)
 
-  val messageSpecData = getMessageSpecData(CRS, CRSReportType.TestData, fiNameFromFim = fiNameFM)
-
-  lazy val electCrsContractRoute = controllers.elections.crs.routes.ElectCrsContractController.onPageLoad(NormalMode).url
-  lazy val pageUnavailableUrl    = controllers.routes.PageUnavailableController.onPageLoad().url
+  lazy val electCrsContractRoute: String = controllers.elections.crs.routes.ElectCrsContractController.onPageLoad(NormalMode).url
+  lazy val pageUnavailableUrl: String    = controllers.routes.PageUnavailableController.onPageLoad().url
   "ElectCrsContract Controller" - {
 
     "must return SEE_OTHER and the correct view for a GET When message spec data not available" in {
@@ -78,7 +77,7 @@ class ElectCrsContractControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[ElectCrsContractView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(fiNameFM, form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, form, NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -98,7 +97,7 @@ class ElectCrsContractControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(fiNameFM, form.fill(true), NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, form.fill(true), NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -181,7 +180,7 @@ class ElectCrsContractControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(fiNameFM, boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, boundForm, NormalMode)(request, messages(application)).toString
       }
     }
   }

@@ -17,12 +17,11 @@
 package views
 
 import base.SpecBase
-import models.fileDetails.{ContactInfo, FileDetails, FileDetailsResult, FileValidationErrors}
+import models.fileDetails.{FileDetails, FileDetailsResult, FileValidationErrors}
 import models.submission.ConversationId
-import models.submission.fileDetails.{NotAccepted, Pending, Rejected, RejectedSDES, RejectedSDESVirus}
+import models.submission.fileDetails.*
 import models.{CRS, CRSReportType}
 import org.jsoup.Jsoup
-import org.jsoup.select.Elements
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import play.api.i18n.{Lang, Messages}
 import play.api.mvc.{AnyContent, MessagesControllerComponents}
@@ -30,7 +29,7 @@ import play.api.test.{FakeRequest, Injecting}
 import play.twirl.api.HtmlFormat
 import utils.ViewHelper
 import viewmodels.SubmissionChecksTableViewModel
-import views.html.{FileErrorView, SubmissionsChecksView}
+import views.html.SubmissionsChecksView
 
 import java.time.{LocalDate, LocalDateTime}
 
@@ -97,7 +96,7 @@ class SubmissionsChecksViewSpec extends SpecBase with GuiceOneAppPerSuite with I
             _id = conversationId,
             enrolmentId = "XACBC0000123456",
             messageRefId = "GBXACBC12345678",
-            reportingEntityName = Some("Test Entity"),
+            reportingEntityName = Some("Test FI Name"),
             status = models.submission.fileDetails.Accepted,
             name = "test-file.xml",
             submitted = submittedTime,
@@ -105,12 +104,7 @@ class SubmissionsChecksViewSpec extends SpecBase with GuiceOneAppPerSuite with I
             reportingPeriod = reportingDate,
             messageType = CRS,
             reportType = CRSReportType.TestData,
-            isFiUser = true,
-            fiNameFromFim = "Test FI Name",
-            fiPrimaryContact = Some(ContactInfo("testfiPrimaryUser", "fiPrimary@email.com")),
-            fiSecondaryContact = Some(ContactInfo("testfiSecondaryUser", "fiSecondary@email.com")),
-            subscriptionPrimaryContact = ContactInfo("testPrimaryUser", "test@email.com"),
-            subscriptionSecondaryContact = Some(ContactInfo("testSecondaryUser", "secondarySub@email.com")),
+            isManual = true,
             sendingCompanyIn = "some-company-in"
           )
         ),

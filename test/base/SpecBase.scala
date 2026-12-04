@@ -18,9 +18,11 @@ package base
 
 import controllers.actions.*
 import generators.Generators
-import models.fileDetails.{ContactInfo, FileDetails, FileValidationErrors}
+import models.fileDetails.{FiId, FileDetails, FileValidationErrors}
+import models.financialInstitutions.*
 import models.submission.fileDetails.{FileStatus, Pending}
 import models.submission.{ConversationId, GiinAndElectionDBStatus}
+import models.subscription.*
 import models.{CRS, CRSReportType, FATCA, FATCAReportType, MessageSpecData, MessageType, ReportType, UserAnswers, ValidatedFileData}
 import org.scalatest.concurrent.{IntegrationPatience, ScalaFutures}
 import org.scalatest.freespec.AnyFreeSpec
@@ -59,16 +61,16 @@ trait SpecBase
 
   def getValidatedFileData(
     msd: MessageSpecData = getMessageSpecData(FATCA, FATCAReportType.TestData)
-  ): ValidatedFileData = ValidatedFileData(fileName = "testFile", messageSpecData = msd, fileSize = 100L, checksum = "testCheckSum")
+  ): ValidatedFileData =
+    ValidatedFileData(fileName = "testFile", messageSpecData = msd, fileSize = 100L, checksum = "testCheckSum")
 
   def getMessageSpecData(messageType: MessageType,
                          reportType: ReportType,
                          sendingCompanyIN: String = "testFI",
                          messageRefId: String = "testRefId",
                          reportingFIName: String = "testReportingName",
-                         reportingPeriod: LocalDate = LocalDate.now(), // LocalDate.of(2000, 1, 1)
+                         reportingPeriod: LocalDate = LocalDate.now(),
                          giin: Option[String] = None,
-                         fiNameFromFim: String = "fi-name",
                          electionsRequired: Boolean = true,
                          isFiUser: Boolean = true
   ): MessageSpecData =
@@ -80,11 +82,24 @@ trait SpecBase
       Some(reportingFIName),
       reportingPeriod,
       giin,
-      fiNameFromFim,
-      electionsRequired,
-      isFiUser,
-      subscriptionPrimaryContact = ContactInfo("testUser", "test@email.com")
+      electionsRequired
     )
+
+  val subscriptionID          = SubscriptionId("testSubscriptionID")
+  val fiId                    = FiId("testFi")
+  val readSubscriptionRequest = ReadSubscriptionRequest(subscriptionID.value)
+
+  val subscriptionResponse = DisplaySubscriptionResponse(
+    DisplayResponseDetail(
+      CrfaSubscriptionDetails(
+        subscriptionID.value,
+        Some("testBusinessNames"),
+        true,
+        ContactInformation(OrganisationDetails("testUser"), "testemail@test.com", None, None),
+        None
+      )
+    )
+  )
 
   def getTestFileDetails(
     conversationId: ConversationId = ConversationId("test-conversation-id"),
@@ -98,12 +113,7 @@ trait SpecBase
     reportingPeriod: LocalDate = LocalDate.of(2026, 1, 1),
     messageType: MessageType = CRS,
     reportType: ReportType = CRSReportType.NewInformation,
-    fiNameFromFim: String = "fi-name",
-    isFiUser: Boolean = true,
-    fiPrimaryContact: Option[ContactInfo] = None,
-    fiSecondaryContact: Option[ContactInfo] = None,
-    subscriptionPrimaryContact: ContactInfo = ContactInfo("testuser", "test@email.com"),
-    subscriptionSecondaryContact: Option[ContactInfo] = None,
+    isManual: Boolean = true,
     errors: Option[FileValidationErrors] = None,
     giinAndElectionDBStatus: Option[GiinAndElectionDBStatus] = None,
     sendingCompanyIN: String = "Some-company-in"
@@ -120,26 +130,41 @@ trait SpecBase
       reportingPeriod = reportingPeriod,
       messageType = messageType,
       reportType = reportType,
-      fiNameFromFim = fiNameFromFim,
-      isFiUser = isFiUser,
-      fiPrimaryContact = fiPrimaryContact,
-      fiSecondaryContact = fiSecondaryContact,
-      subscriptionPrimaryContact = subscriptionPrimaryContact,
-      subscriptionSecondaryContact = subscriptionSecondaryContact,
+      isManual = true,
       errors = errors,
       sendingCompanyIn = sendingCompanyIN
     )
+
+  val fiForAction = FIDetail(
+    "123456",
+    "Some fi name",
+    "subscriptionId",
+    List(TINDetails(TINType = TINType.UTR, TIN = "1234567890", IssuedBy = "GB")),
+    Some("689344444"),
+    IsFIUser = false,
+    AddressDetails = AddressDetails(
+      AddressLine1 = "22",
+      AddressLine2 = Some("Test Street"),
+      AddressLine3 = Some("Test Town"),
+      AddressLine4 = Some("Test Town"),
+      CountryCode = Some("GB"),
+      PostalCode = Some("TEST BBB")
+    ),
+    PrimaryContactDetails = Some(ContactDetails(ContactName = "Test User Three", EmailAddress = "test@email.com", PhoneNumber = Some("0223458888"))),
+    SecondaryContactDetails = Some(ContactDetails(ContactName = "Test User Four", EmailAddress = "testuserfour@example.com", PhoneNumber = Some("0123456789")))
+  )
 
   def messages(app: Application): Messages = app.injector.instanceOf[MessagesApi].preferred(FakeRequest())
 
   final val mockSessionRepository: SessionRepository = mock[SessionRepository]
 
-  protected def applicationBuilder(userAnswers: Option[UserAnswers] = None): GuiceApplicationBuilder =
+  protected def applicationBuilder(userAnswers: Option[UserAnswers] = None, fi: Option[FIDetail] = None): GuiceApplicationBuilder =
     new GuiceApplicationBuilder()
       .overrides(
         bind[DataRequiredAction].to[DataRequiredActionImpl],
         bind[IdentifierAction].to[FakeIdentifierAction],
-        bind[DataRetrievalAction].toInstance(new FakeDataRetrievalAction(userAnswers))
+        bind[DataRetrievalAction].toInstance(new FakeDataRetrievalAction(userAnswers)),
+        bind[ValidXmlWithFiDetailAction].toInstance(new FakeValidXmlWithFiDetailAction(fi.getOrElse(fiForAction), userAnswers))
       )
 
   implicit class UserAnswersExtension(userAnswers: UserAnswers) {

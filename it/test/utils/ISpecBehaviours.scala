@@ -17,6 +17,8 @@
 package utils
 
 import models.UserAnswers
+import models.financialInstitutions.{AddressDetails, ContactDetails, FIDetail, TINDetails, TINType}
+import org.scalatestplus.mockito.MockitoSugar.mock
 import org.scalatestplus.play.PlaySpec
 import play.api.http.Status.{OK, SEE_OTHER}
 import play.api.i18n.{Lang, Messages, MessagesApi, MessagesImpl}
@@ -24,9 +26,27 @@ import play.api.libs.ws.DefaultBodyWritables.writeableOf_urlEncodedForm
 import play.api.libs.ws.{DefaultWSCookie, WSClient, WSResponse}
 import play.api.mvc.*
 import play.api.test.Helpers.{await, defaultAwaitTimeout}
+import services.FiService
 
 trait ISpecBehaviours extends PlaySpec with ISpecBase {
-
+  val fiForAction = FIDetail(
+    "123456",
+    "Some fi name",
+    "subscriptionId",
+    List(TINDetails(TINType = TINType.UTR, TIN = "1234567890", IssuedBy = "GB")),
+    Some("689344444"),
+    IsFIUser = false,
+    AddressDetails = AddressDetails(
+      AddressLine1 = "22",
+      AddressLine2 = Some("Test Street"),
+      AddressLine3 = Some("Test Town"),
+      AddressLine4 = Some("Test Town"),
+      CountryCode = Some("GB"),
+      PostalCode = Some("TEST BBB")
+    ),
+    PrimaryContactDetails = Some(ContactDetails(ContactName = "Test User Three", EmailAddress = "test@email.com", PhoneNumber = Some("0223458888"))),
+    SecondaryContactDetails = Some(ContactDetails(ContactName = "Test User Four", EmailAddress = "testuserfour@example.com", PhoneNumber = Some("0123456789")))
+  )
   lazy val wsClient: WSClient                = app.injector.instanceOf[WSClient]
   val session: Session                       = Session(Map("authToken" -> "abc123"))
   val sessionCookieBaker: SessionCookieBaker = app.injector.instanceOf[SessionCookieBaker]
@@ -115,10 +135,24 @@ trait ISpecBehaviours extends PlaySpec with ISpecBase {
     }
   }
 
-  def pageLoads(path: String, pageTitle: String, isPageTitleAsString : Boolean = false, userAnswers: UserAnswers = emptyUserAnswers): Unit =
+  def pageLoads(path: String, pageTitle: String, isPageTitleAsString : Boolean = false, userAnswers: UserAnswers = emptyUserAnswers, callsViewFi: Boolean= false): Unit =
     "load relative page" in {
       stubAuthorised(testFatcaID)
-      await(repository.set(userAnswers))
+      
+      if (callsViewFi){
+        val expectedFi = testFiDetails.head
+        val fiid = expectedFi.FIID
+
+        stubGetResponse(
+          s"/crs-fatca-fi-management/financial-institutions/$testFatcaID/$fiid",
+          OK,
+          body = testSingleFIDetailBody
+        )
+        await(repository.set(userAnswers))
+      } else {
+        await(repository.set(userAnswers))
+      }
+   
 
       val response = await(
         buildClient(path)
@@ -138,11 +172,24 @@ trait ISpecBehaviours extends PlaySpec with ISpecBase {
   def pageSubmits(path: String,
                   redirectLocation: String,
                   ua: UserAnswers = emptyUserAnswers,
-                  requestBody: Map[String, Seq[String]] = Map("value" -> Seq("testValue"))
+                  requestBody: Map[String, Seq[String]] = Map("value" -> Seq("testValue")),
+                  callsViewFi : Boolean = false
                  ): Unit =
     "should submit form" in {
       stubAuthorised(testFatcaID)
-      await(repository.set(ua))
+      if (callsViewFi) {
+        val expectedFi = testFiDetails.head
+        val fiid = expectedFi.FIID
+
+        stubGetResponse(
+          s"/crs-fatca-fi-management/financial-institutions/$testFatcaID/$fiid",
+          OK,
+          body = testSingleFIDetailBody
+        )
+        await(repository.set(ua))
+      } else {
+        await(repository.set(ua))
+      }
 
       val response = await(
         buildClient(path)

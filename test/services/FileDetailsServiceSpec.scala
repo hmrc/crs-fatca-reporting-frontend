@@ -18,19 +18,18 @@ package services
 
 import base.SpecBase
 import connectors.FileDetailsConnector
-import models.fileDetails.{ContactInfo, FileDetails, FileDetailsResult}
-import models.{CRS, CRSReportType, IntenalIssueError, NoResultFound, UnexpectedJsResult}
+import models.fileDetails.{FileDetails, FileDetailsResult}
 import models.submission.ConversationId
 import models.submission.fileDetails.Pending
+import models.{CRS, CRSReportType, IntenalIssueError, NoResultFound, UnexpectedJsResult}
 import org.mockito.ArgumentMatchers.any
-import uk.gov.hmrc.http.HeaderCarrier
-
-import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.{ExecutionContext, Future}
 import org.mockito.Mockito
 import org.mockito.Mockito.*
+import uk.gov.hmrc.http.HeaderCarrier
 
 import java.time.{LocalDate, LocalDateTime}
+import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.{ExecutionContext, Future}
 
 class FileDetailsServiceSpec extends SpecBase {
   implicit val hc: HeaderCarrier = HeaderCarrier()
@@ -51,9 +50,7 @@ class FileDetailsServiceSpec extends SpecBase {
     reportingPeriod = reportingDate,
     messageType = CRS,
     reportType = CRSReportType.TestData,
-    isFiUser = true,
-    fiNameFromFim = "Test FI Name",
-    subscriptionPrimaryContact = ContactInfo("testUser", "some@email.com"),
+    isManual = true,
     sendingCompanyIn = "some-company-in"
   )
 
