@@ -60,7 +60,7 @@ class FinancialInstitutionsConnectorSpec extends AnyFreeSpec with ISpecBase  {
         )
 
         val result = connector.getFi(SubscriptionId(subscriptionId), FiId(fiid))
-        result.futureValue mustEqual expectedFi
+        result.futureValue mustBe Some(expectedFi)
       }
 
       "must fail with UnexpectedJsResult when status is OK but JSON is invalid" in {

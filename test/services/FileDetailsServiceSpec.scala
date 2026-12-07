@@ -21,7 +21,7 @@ import connectors.FileDetailsConnector
 import models.fileDetails.{FileDetails, FileDetailsResult}
 import models.submission.ConversationId
 import models.submission.fileDetails.Pending
-import models.{CRS, CRSReportType, IntenalIssueError, NoResultFound, UnexpectedJsResult}
+import models.{CRS, CRSReportType, InternalIssueError, NoResultFound, UnexpectedJsResult}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito
 import org.mockito.Mockito.*
@@ -65,7 +65,7 @@ class FileDetailsServiceSpec extends SpecBase {
     }
 
     "return None when the connector call fails" in {
-      List(UnexpectedJsResult, UnexpectedJsResult, NoResultFound, IntenalIssueError).foreach {
+      List(UnexpectedJsResult, UnexpectedJsResult, NoResultFound, InternalIssueError).foreach {
         exception =>
           val service = new FileDetailsService(mockFileDetailsConnector)
           when(mockFileDetailsConnector.getFileDetails(any[ConversationId])(any[HeaderCarrier], any[ExecutionContext]))

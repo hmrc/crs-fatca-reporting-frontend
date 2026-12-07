@@ -16,57 +16,24 @@
 
 package models.financialInstitutions
 
-import play.api.libs.functional.syntax.*
 import play.api.libs.json.*
 
-sealed trait BaseFIDetail {
-  val FIName: String
-  val SubscriptionID: String
-  val TINDetails: Seq[TINDetails]
-  val GIIN: Option[String]
-  val IsFIUser: Boolean
-  val AddressDetails: AddressDetails
-  val PrimaryContactDetails: Option[ContactDetails]
-}
-
-object BaseFIDetail {
-  implicit val format: OFormat[BaseFIDetail] = Json.format[BaseFIDetail]
-}
-
 final case class FIDetail(
-  FIID: String,
-  FIName: String,
-  SubscriptionID: String,
-  TINDetails: Seq[TINDetails],
-  GIIN: Option[String],
-  IsFIUser: Boolean,
-  AddressDetails: AddressDetails,
-  PrimaryContactDetails: Option[ContactDetails],
-  SecondaryContactDetails: Option[ContactDetails]
-) extends BaseFIDetail
+                           FIID: String,
+                           FIName: String,
+                           SubscriptionID: String,
+                           TINDetails: Option[Seq[TINDetails]],
+                           GIIN: Option[String],
+                           IsFIUser: Boolean,
+                           AddressDetails: AddressDetails,
+                           PrimaryContactDetails: Option[ContactDetails],
+                           SecondaryContactDetails: Option[ContactDetails]
+                         )
 
 object FIDetail {
+  implicit val format: OFormat[FIDetail] = Json.format[FIDetail]
 
-  implicit val reads: Reads[FIDetail] = (
-    (JsPath \ "FIID").read[String] and
-      (JsPath \ "FIName").read[String] and
-      (JsPath \ "SubscriptionID").read[String] and
-      (JsPath \ "TINDetails").readNullable[Seq[TINDetails]].map(_.getOrElse(Seq.empty)) and
-      (JsPath \ "GIIN").readNullable[String] and
-      (JsPath \ "IsFIUser").read[Boolean] and
-      (JsPath \ "AddressDetails").read[AddressDetails] and
-      (JsPath \ "PrimaryContactDetails").readNullable[ContactDetails] and
-      (JsPath \ "SecondaryContactDetails").readNullable[ContactDetails]
-  )(FIDetail.apply _)
-
-  implicit val writes: OWrites[FIDetail] = Json.writes[FIDetail]
-  implicit val format: OFormat[FIDetail] = OFormat(reads, writes)
 }
-
-final case class RemoveFIDetail(
-  SubscriptionID: String,
-  FIID: String
-)
 
 object AddressDetails {
   implicit val format: OFormat[AddressDetails] = Json.format[AddressDetails]
@@ -85,21 +52,6 @@ final case class ContactDetails(ContactName: String, EmailAddress: String, Phone
 
 object ContactDetails {
   implicit val format: OFormat[ContactDetails] = Json.format[ContactDetails]
-}
-
-final case class CreateFIDetails(
-  FIName: String,
-  SubscriptionID: String,
-  TINDetails: Seq[TINDetails],
-  GIIN: Option[String],
-  IsFIUser: Boolean,
-  AddressDetails: AddressDetails,
-  PrimaryContactDetails: Option[ContactDetails],
-  SecondaryContactDetails: Option[ContactDetails]
-) extends BaseFIDetail
-
-object CreateFIDetails {
-  implicit val format: OFormat[CreateFIDetails] = Json.format[CreateFIDetails]
 }
 
 enum TINType:

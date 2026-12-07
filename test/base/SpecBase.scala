@@ -139,7 +139,7 @@ trait SpecBase
     "123456",
     "Some fi name",
     "subscriptionId",
-    List(TINDetails(TINType = TINType.UTR, TIN = "1234567890", IssuedBy = "GB")),
+    Some(List(TINDetails(TINType = TINType.UTR, TIN = "1234567890", IssuedBy = "GB"))),
     Some("689344444"),
     IsFIUser = false,
     AddressDetails = AddressDetails(

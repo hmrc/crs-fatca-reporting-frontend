@@ -20,4 +20,4 @@ sealed trait ApiError extends Throwable
 case object NoResultFound extends ApiError
 case object UnexpectedJsResult extends ApiError
 case object UnExpectedResponse extends ApiError
-case object IntenalIssueError extends ApiError
+case object InternalIssueError extends ApiError

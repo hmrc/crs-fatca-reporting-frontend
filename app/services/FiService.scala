@@ -17,17 +17,16 @@
 package services
 
 import connectors.FinancialInstitutionsConnector
+import models.InternalIssueError
 import models.fileDetails.FiId
 import models.financialInstitutions.FIDetail
 import models.subscription.SubscriptionId
 import uk.gov.hmrc.http.HeaderCarrier
-
 import javax.inject.Inject
-import scala.concurrent.Future
+import scala.concurrent.{ExecutionContext, Future}
 
-class FiService @Inject() (connector: FinancialInstitutionsConnector) {
+class FiService @Inject() (connector: FinancialInstitutionsConnector)(implicit ec: ExecutionContext) {
 
   def getFi(id: SubscriptionId, fiId: FiId)(using HeaderCarrier): Future[FIDetail] =
-    connector.getFi(id, fiId)
-
+    connector.getFi(id, fiId).flatMap(f=> f.map(Future.successful).getOrElse(Future.failed(InternalIssueError)))
 }

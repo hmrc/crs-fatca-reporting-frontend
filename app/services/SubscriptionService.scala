@@ -17,15 +17,15 @@
 package services
 
 import connectors.SubscriptionConnector
-import models.subscription.{ReadSubscriptionRequest, SubscriptionId}
+import models.subscription.{DisplaySubscriptionResponse, ReadSubscriptionRequest, SubscriptionId}
 import uk.gov.hmrc.http.HeaderCarrier
 
 import javax.inject.Inject
-import scala.concurrent.ExecutionContext
+import scala.concurrent.{ExecutionContext, Future}
 
-class SubscriptionService @Inject() (connector: SubscriptionConnector)(implicit ec: ExecutionContext) {
+class SubscriptionService @Inject() (connector: SubscriptionConnector) {
 
-  def getSubscription(id: SubscriptionId)(using HeaderCarrier) =
+  def getSubscription(id: SubscriptionId)(using HeaderCarrier): Future[DisplaySubscriptionResponse] =
     connector.readSubscription(ReadSubscriptionRequest(id.value))
 
 }

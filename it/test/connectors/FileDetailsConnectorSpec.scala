@@ -19,7 +19,7 @@ package connectors
 import models.fileDetails.{ContactInfo, FileDetails, FileDetailsResult}
 import models.submission.ConversationId
 import models.submission.fileDetails.{Pending, RejectedSDES}
-import models.{CRS, CRSReportType, IntenalIssueError, NoResultFound, UnExpectedResponse, UnexpectedJsResult}
+import models.{CRS, CRSReportType, InternalIssueError, NoResultFound, UnExpectedResponse, UnexpectedJsResult}
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers.{an, mustBe}
 import org.scalatest.matchers.should.Matchers.should
@@ -141,7 +141,7 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
 
         val result = connector.getFileDetails(conversationId)
 
-        result.failed.futureValue mustBe an[IntenalIssueError.type]
+        result.failed.futureValue mustBe an[InternalIssueError.type]
       }
     }
 
@@ -206,7 +206,7 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
 
         val result = connector.getAllFileDetails(subscriptionId)
 
-        result.failed.futureValue mustBe an[IntenalIssueError.type]
+        result.failed.futureValue mustBe an[InternalIssueError.type]
       }
     }
   }
