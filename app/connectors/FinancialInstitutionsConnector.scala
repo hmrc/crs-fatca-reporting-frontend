@@ -56,8 +56,7 @@ class FinancialInstitutionsConnector @Inject() (val config: FrontendAppConfig, v
           (res.json \ "ViewFIDetails" \ "ResponseDetails" \ "FIDetails")
             .validate[Seq[FIDetail]]
             .fold(
-              errors =>
-                Future.failed(UnexpectedJsResult),
+              errors => Future.failed(UnexpectedJsResult),
               value => Future.successful(value.headOption)
             )
         case res if res.status == 422 && (Json.parse(res.body) \ "errorDetail" \ "errorCode").as[String] == "001" => Future.failed(NoResultFound)

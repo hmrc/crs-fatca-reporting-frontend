@@ -37,7 +37,7 @@ class FinancialInstitutionsConnectorSpec extends AnyFreeSpec with ISpecBase  {
 
   "FinancialInstitutionsConnector" - {
     "must return status as OK for viewFIs" in {
-      val subscriptionId = "XE512345678"
+      val subscriptionId = "XE2ATCA0009234567"
       stubGetResponse(
         s"/crs-fatca-fi-management/financial-institutions/$subscriptionId",
         OK,
@@ -49,7 +49,7 @@ class FinancialInstitutionsConnectorSpec extends AnyFreeSpec with ISpecBase  {
 
     "viewFi" - {
       "must return FIDetail when status is OK and JSON is valid" in {
-        val subscriptionId = "XE512345678"
+        val subscriptionId = "XE2ATCA0009234567"
         val expectedFi     = testFiDetails.head
         val fiid           = expectedFi.FIID
 
@@ -64,7 +64,7 @@ class FinancialInstitutionsConnectorSpec extends AnyFreeSpec with ISpecBase  {
       }
 
       "must fail with UnexpectedJsResult when status is OK but JSON is invalid" in {
-        val subscriptionId = "XE512345678"
+        val subscriptionId = "XE2ATCA0009234567"
         val fiid           = testFiDetails.head.FIID
         val invalidJson    = """{"ViewFIDetails": {"ResponseDetails": {"FIDetails": {"invalid": "field"}}}}"""
 
@@ -79,7 +79,7 @@ class FinancialInstitutionsConnectorSpec extends AnyFreeSpec with ISpecBase  {
       }
 
       "must fail with NoResultFound when status is 422 with errorCode 001" in {
-        val subscriptionId = "XE512345678"
+        val subscriptionId = "XE2ATCA0009234567"
         val fiid           = testFiDetails.head.FIID
         val notFoundJson   = """{"errorDetail": {"errorCode": "001"}}"""
 
@@ -94,7 +94,7 @@ class FinancialInstitutionsConnectorSpec extends AnyFreeSpec with ISpecBase  {
       }
 
       "must fail with UnExpectedResponse when an unhandled status or errorCode is returned" in {
-        val subscriptionId = "XE512345678"
+        val subscriptionId = "XE2ATCA0009234567"
         val fiid           = testFiDetails.head.FIID
         val errorBody      = "Error details"
 

@@ -28,5 +28,9 @@ import scala.concurrent.{ExecutionContext, Future}
 class FiService @Inject() (connector: FinancialInstitutionsConnector)(implicit ec: ExecutionContext) {
 
   def getFi(id: SubscriptionId, fiId: FiId)(using HeaderCarrier): Future[FIDetail] =
-    connector.getFi(id, fiId).flatMap(f=> f.map(Future.successful).getOrElse(Future.failed(InternalIssueError)))
+    connector
+      .getFi(id, fiId)
+      .flatMap(
+        f => f.map(Future.successful).getOrElse(Future.failed(InternalIssueError))
+      )
 }

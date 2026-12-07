@@ -17,8 +17,7 @@
 package utils
 
 import models.UserAnswers
-import models.financialInstitutions.{AddressDetails, ContactDetails, FIDetail, TINDetails, TINType}
-import org.scalatestplus.mockito.MockitoSugar.mock
+import models.financialInstitutions.*
 import org.scalatestplus.play.PlaySpec
 import play.api.http.Status.{OK, SEE_OTHER}
 import play.api.i18n.{Lang, Messages, MessagesApi, MessagesImpl}
@@ -26,14 +25,13 @@ import play.api.libs.ws.DefaultBodyWritables.writeableOf_urlEncodedForm
 import play.api.libs.ws.{DefaultWSCookie, WSClient, WSResponse}
 import play.api.mvc.*
 import play.api.test.Helpers.{await, defaultAwaitTimeout}
-import services.FiService
 
 trait ISpecBehaviours extends PlaySpec with ISpecBase {
   val fiForAction = FIDetail(
     "123456",
     "Some fi name",
     "subscriptionId",
-    List(TINDetails(TINType = TINType.UTR, TIN = "1234567890", IssuedBy = "GB")),
+    Some(List(TINDetails(TINType = TINType.UTR, TIN = "1234567890", IssuedBy = "GB"))),
     Some("689344444"),
     IsFIUser = false,
     AddressDetails = AddressDetails(

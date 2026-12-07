@@ -19,16 +19,16 @@ package models.financialInstitutions
 import play.api.libs.json.*
 
 final case class FIDetail(
-                           FIID: String,
-                           FIName: String,
-                           SubscriptionID: String,
-                           TINDetails: Option[Seq[TINDetails]],
-                           GIIN: Option[String],
-                           IsFIUser: Boolean,
-                           AddressDetails: AddressDetails,
-                           PrimaryContactDetails: Option[ContactDetails],
-                           SecondaryContactDetails: Option[ContactDetails]
-                         )
+  FIID: String,
+  FIName: String,
+  SubscriptionID: String,
+  TINDetails: Option[Seq[TINDetails]],
+  GIIN: Option[String],
+  IsFIUser: Boolean,
+  AddressDetails: AddressDetails,
+  PrimaryContactDetails: Option[ContactDetails],
+  SecondaryContactDetails: Option[ContactDetails]
+)
 
 object FIDetail {
   implicit val format: OFormat[FIDetail] = Json.format[FIDetail]

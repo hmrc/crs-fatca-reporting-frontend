@@ -17,7 +17,6 @@
 package utils
 
 import generators.Generators
-import models.fileDetails.ContactInfo
 import models.financialInstitutions.{AddressDetails, ContactDetails, FIDetail}
 import models.{CRS, CRSReportType, MessageSpecData, MessageType, ReportType, UserAnswers, ValidatedFileData}
 import org.mongodb.scala.SingleObservableFuture
@@ -107,8 +106,8 @@ trait ISpecBase extends GuiceOneServerPerSuite with ScalaFutures with WireMockHe
       FIDetail(
         "683373339",
         "First FI",
-        "XE512345678",
-        Seq.empty,
+        "XE2ATCA0009234567",
+        None,
         Some("689355555"),
         IsFIUser = true,
         AddressDetails = AddressDetails(
@@ -137,8 +136,8 @@ trait ISpecBase extends GuiceOneServerPerSuite with ScalaFutures with WireMockHe
       FIDetail(
         "683373300",
         "Second FI",
-        "XE512345678",
-        Seq.empty,
+        "XE2ATCA0009234567",
+        None,
         Some("689344444"),
         IsFIUser = false,
         AddressDetails = AddressDetails(
@@ -170,11 +169,10 @@ trait ISpecBase extends GuiceOneServerPerSuite with ScalaFutures with WireMockHe
     """{
         |  "ViewFIDetails": {
         |    "ResponseDetails": {
-        |      "FIDetails": {
+        |      "FIDetails": [{
         |        "FIID": "683373339",
         |        "FIName": "First FI",
-        |        "SubscriptionID": "XE512345678",
-        |        "TINDetails": [],
+        |        "SubscriptionID": "XE2ATCA0009234567",
         |        "GIIN": "689355555",
         |        "IsFIUser": true,
         |        "AddressDetails": {
@@ -195,7 +193,7 @@ trait ISpecBase extends GuiceOneServerPerSuite with ScalaFutures with WireMockHe
         |          "EmailAddress": "usertwo@example.com",
         |          "PhoneNumber": "0333458888"
         |        }
-        |      }
+        |      }]
         |    }
         |  }
         |}""".stripMargin
@@ -208,8 +206,7 @@ trait ISpecBase extends GuiceOneServerPerSuite with ScalaFutures with WireMockHe
         |        {
         |          "FIID": "683373339",
         |          "FIName": "First FI",
-        |          "SubscriptionID": "XE512345678",
-        |          "TINDetails": [],
+        |          "SubscriptionID": "XE2ATCA0009234567",
         |          "GIIN": "689355555",
         |          "IsFIUser": true,
         |          "AddressDetails": {
@@ -234,8 +231,7 @@ trait ISpecBase extends GuiceOneServerPerSuite with ScalaFutures with WireMockHe
         |        {
         |          "FIID": "683373300",
         |          "FIName": "Second FI",
-        |          "SubscriptionID": "XE512345678",
-        |          "TINDetails": [],
+        |          "SubscriptionID": "XE2ATCA0009234567",
         |          "GIIN": "689344444",
         |          "IsFIUser": false,
         |          "AddressDetails": {

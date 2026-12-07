@@ -17,11 +17,7 @@
 package controllers.fatca
 
 import models.{FATCA, FATCAReportType}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import pages.ValidXMLPage
-import play.api.http.Status.OK
-import uk.gov.hmrc.http.HeaderCarrier
 import utils.ISpecBehaviours
 
 class ElectFatcaThresholdsControllerISpec extends ISpecBehaviours{

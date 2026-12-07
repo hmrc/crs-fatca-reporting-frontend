@@ -16,9 +16,22 @@
 
 package connectors
 
-import models.fileDetails.ContactInfo
 import models.upscan.FileValidateRequest
-import models.{CRS, CRSReportType, Errors, FIIDNotMatchingError, GenericError, IncorrectMessageTypeError, InvalidXmlFileError, Message, MessageSpecData, NonFatalErrors, ReportingPeriodError, SchemaValidationErrors, ValidationErrors}
+import models.{
+  CRS,
+  CRSReportType,
+  Errors,
+  FIIDNotMatchingError,
+  GenericError,
+  IncorrectMessageTypeError,
+  InvalidXmlFileError,
+  Message,
+  MessageSpecData,
+  NonFatalErrors,
+  ReportingPeriodError,
+  SchemaValidationErrors,
+  ValidationErrors
+}
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers.mustBe
 import org.scalatest.time.SpanSugar.convertIntToGrainOfTime
