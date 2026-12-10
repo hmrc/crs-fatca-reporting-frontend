@@ -22,6 +22,7 @@ import models.fileDetails.FiId
 import models.requests.{DataRequest, ValidXmlDataWithFiDetailRequest}
 import models.subscription.SubscriptionId
 import pages.ValidXMLPage
+import play.api.Logging
 import play.api.mvc.Results.Redirect
 import play.api.mvc.{ActionRefiner, Result}
 import services.FiService
@@ -33,7 +34,9 @@ import scala.concurrent.{ExecutionContext, Future}
 
 trait ValidXmlWithFiDetailAction extends ActionRefiner[DataRequest, ValidXmlDataWithFiDetailRequest]
 
-class ValidXmlWithFiDetailActionImpl @Inject() (fiService: FiService)(implicit val executionContext: ExecutionContext) extends ValidXmlWithFiDetailAction {
+class ValidXmlWithFiDetailActionImpl @Inject() (fiService: FiService)(implicit val executionContext: ExecutionContext)
+    extends ValidXmlWithFiDetailAction
+    with Logging {
 
   override protected def refine[A](request: DataRequest[A]): Future[Either[Result, ValidXmlDataWithFiDetailRequest[A]]] =
     implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
@@ -49,9 +52,10 @@ class ValidXmlWithFiDetailActionImpl @Inject() (fiService: FiService)(implicit v
         validXml = xmlDetails,
         fi = fi
       )
-    )).getOrElse(
+    )).getOrElse {
+      logger.warn("Could not fetch xml or fi details")
       Left(
         Redirect(controllers.routes.PageUnavailableController.onPageLoad().url)
       )
-    )
+    }
 }

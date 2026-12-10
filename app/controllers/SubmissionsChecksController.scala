@@ -47,12 +47,10 @@ class SubmissionsChecksController @Inject() (
         updatedFileWithPopulatedFiName <- Future.sequence(
           fileDetailsResult.fileDetailsList.map {
             file =>
-              if file.reportingEntityName.isDefined then Future.successful(file)
-              else
-                fiService.getFi(SubscriptionId(request.fatcaId), FiId(file.sendingCompanyIn)).map {
-                  fi =>
-                    file.copy(reportingEntityName = Some(fi.FIName))
-                }
+              fiService.getFi(SubscriptionId(request.fatcaId), FiId(file.sendingCompanyIn)).map {
+                fi =>
+                  file.copy(reportingEntityName = Some(fi.FIName))
+              }
           }
         )
       } yield fileDetailsResult.fileDetailsList match {
