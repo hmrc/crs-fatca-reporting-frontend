@@ -17,9 +17,8 @@
 package models
 
 import base.SpecBase
-import models.fileDetails.ContactInfo
-import play.api.libs.json.Json
 import org.scalatest.matchers.should.Matchers.shouldBe
+import play.api.libs.json.Json
 
 import java.time.LocalDate
 
@@ -38,13 +37,7 @@ class UploadValidationResultSpec extends SpecBase {
           |    "reportingFIName": "Test FI",
           |    "reportingPeriod": "2024-01-01",
           |    "giin": "GIIN123",
-          |    "fiNameFromFim": "fi-name",
-          |    "electionsRequired": true,
-          |    "isFiUser": false,
-          |    "subscriptionPrimaryContact": {
-          |       "name": "testUser",
-          |       "email": "some@email.com"
-          |    }
+          |    "electionsRequired": true
           |  }
           |}
             """.stripMargin)
@@ -60,10 +53,7 @@ class UploadValidationResultSpec extends SpecBase {
           reportingFIName = Some("Test FI"),
           reportingPeriod = LocalDate.parse("2024-01-01"),
           giin = Some("GIIN123"),
-          fiNameFromFim = "fi-name",
-          electionsRequired = true,
-          isFiUser = false,
-          subscriptionPrimaryContact = ContactInfo("testUser", "some@email.com")
+          electionsRequired = true
         )
       )
     }

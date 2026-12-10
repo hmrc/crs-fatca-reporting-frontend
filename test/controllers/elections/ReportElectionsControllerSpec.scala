@@ -40,7 +40,7 @@ class ReportElectionsControllerSpec extends SpecBase with MockitoSugar {
   val fileName            = "test-file.xml"
   val FileSize            = 100L
   val FileChecksum        = "checksum"
-  val expectedFiName      = "fi-name"
+  val expectedFiName      = fiForAction.FIName
 
   val crsMessageSpec = getMessageSpecData(CRS, CRSReportType.TestData, reportingPeriod = LocalDate.of(reportingPeriodYear, 1, 1))
 
@@ -77,7 +77,7 @@ class ReportElectionsControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[ReportElectionsView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(reportingPeriod, crsRegime, expectedFiName, crsForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(reportingPeriod, crsRegime, fiForAction.FIName, crsForm, NormalMode)(request, messages(application)).toString
       }
     }
 

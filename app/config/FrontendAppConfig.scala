@@ -42,7 +42,10 @@ class FrontendAppConfig @Inject() (configuration: Configuration, servicesConfig:
   val manageSubmission: String = configuration.get[String]("urls.manageSubmission")
   lazy val registerUrl: String = configuration.get[String]("urls.register")
 
-  val emailEnquiries: String = configuration.get[String]("urls.emailEnquiries")
+  lazy val registrationBackend: String = configuration.get[Service]("microservice.services.crs-fatca-registration")
+    + configuration.get[String]("microservice.services.crs-fatca-registration.baseUrl")
+  lazy val fIManagementUrl: String = configuration.get[Service]("microservice.services.crs-fatca-fi-management").baseUrl
+  val emailEnquiries: String       = configuration.get[String]("urls.emailEnquiries")
 
   private val exitSurveyBaseUrl: String = configuration.get[Service]("microservice.services.feedback-frontend").baseUrl
   val exitSurveyUrl: String             = s"$exitSurveyBaseUrl/feedback/report-for-crs-and-fatca"

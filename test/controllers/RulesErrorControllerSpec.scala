@@ -17,7 +17,7 @@
 package controllers
 
 import base.SpecBase
-import models.fileDetails.{ContactInfo, FileDetails}
+import models.fileDetails.FileDetails
 import models.submission.ConversationId
 import models.submission.fileDetails.{Pending, Rejected}
 import models.{CRS, CRSReportType}
@@ -53,12 +53,7 @@ class RulesErrorControllerSpec extends SpecBase with RulesErrorHelper {
     reportingPeriod = reportingDate,
     messageType = CRS,
     reportType = CRSReportType.NewInformation,
-    isFiUser = true,
-    fiNameFromFim = "Some-fi-name",
-    fiPrimaryContact = None,
-    fiSecondaryContact = None,
-    subscriptionPrimaryContact = ContactInfo("testUser", "test@email.com"),
-    subscriptionSecondaryContact = None,
+    isManual = true,
     errors = Some(validationErrors),
     sendingCompanyIn = "some-company-in"
   )

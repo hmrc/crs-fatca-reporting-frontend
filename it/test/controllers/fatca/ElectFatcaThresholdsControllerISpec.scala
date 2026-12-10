@@ -20,14 +20,14 @@ import models.{FATCA, FATCAReportType}
 import pages.ValidXMLPage
 import utils.ISpecBehaviours
 
-class ElectFatcaThresholdsControllerISpec extends ISpecBehaviours {
+class ElectFatcaThresholdsControllerISpec extends ISpecBehaviours{
 
   private val path            = "/report/elections/fatca/thresholds"
   private val messageSpecData = getMessageSpecData(FATCA, FATCAReportType.TestData)
   private val userAnswers     = emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(messageSpecData))
 
   "GET ElectFatcaThresholdsController.onPageLoad" must {
-    behave like pageLoads(path = path, pageTitle = "election.fatca.thresholds.title", userAnswers = userAnswers)
+    behave like pageLoads(path = path, pageTitle = "election.fatca.thresholds.title", userAnswers = userAnswers, callsViewFi = true)
     behave like pageRedirectsWhenNotAuthorised(path)
   }
 
@@ -35,6 +35,6 @@ class ElectFatcaThresholdsControllerISpec extends ISpecBehaviours {
     val requestBody: Map[String, Seq[String]] = Map("value" -> Seq("true"))
 
     behave like standardOnSubmit(path, requestBody)
-    behave like pageSubmits(path, "/report-for-crs-and-fatca/report/check-your-file-details", userAnswers, requestBody)
+    behave like pageSubmits(path, "/report-for-crs-and-fatca/report/check-your-file-details", userAnswers, requestBody, callsViewFi = true)
   }
 }

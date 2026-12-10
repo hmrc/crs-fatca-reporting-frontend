@@ -21,11 +21,12 @@ import config.FrontendAppConfig
 import connectors.FileDetailsConnector
 import models.CRSReportType.NewInformation
 import models.fileDetails.BusinessRuleErrorCode.{FailedSchemaValidationCrs, FailedSchemaValidationFatca}
-import models.fileDetails.{FileErrors, FileValidationErrors}
+import models.fileDetails.{FiId, FileErrors, FileValidationErrors}
 import models.submission.ConversationId
 import models.submission.fileDetails.*
+import models.subscription.SubscriptionId
 import models.{CRS, FATCA, MessageSpecData, UserAnswers}
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.when
 import org.scalactic.Prettifier.default
 import pages.{ConversationIdPage, ValidXMLPage}
@@ -33,7 +34,7 @@ import play.api.inject
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import services.FileDetailsService
+import services.{FiService, FileDetailsService}
 import uk.gov.hmrc.http.HeaderCarrier
 import viewmodels.FileCheckViewModel
 import views.html.StillCheckingYourFileView
@@ -44,20 +45,22 @@ class StillCheckingYourFileControllerSpec extends SpecBase {
 
   val mockFileDetailsConnector: FileDetailsConnector = mock[FileDetailsConnector]
   val mockFileDetailsService: FileDetailsService     = mock[FileDetailsService]
+  val mockFiService: FiService                       = mock[FiService]
   lazy val pageUnavailableUrl: String                = controllers.routes.PageUnavailableController.onPageLoad().url
   val hardcodedFiName                                = "testFiName"
   val exampleGiin                                    = "8Q298C.00000.LE.340"
   val conversationId: ConversationId                 = ConversationId("conversationId")
-  val messageSpecData: MessageSpecData               = getMessageSpecData(CRS, fiNameFromFim = hardcodedFiName, reportType = NewInformation)
+  val messageSpecData: MessageSpecData               = getMessageSpecData(CRS, reportType = NewInformation)
 
   val ua: UserAnswers =
     emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(messageSpecData))
-
   "StillCheckingYourFIle Controller" - {
 
     "must redirect to file passed check controller when file status is accepted" in {
       val validUserAnswers = ua.withPage(ConversationIdPage, conversationId)
-
+      when(mockFiService.getFi(eqTo(SubscriptionId(fiForAction.SubscriptionID)), eqTo(FiId(fiForAction.FIID)))(using any[HeaderCarrier])).thenReturn(
+        Future.successful(fiForAction)
+      )
       val application = applicationBuilder(userAnswers = Some(validUserAnswers))
         .overrides(
           bind[FileDetailsConnector].toInstance(mockFileDetailsConnector)
@@ -102,7 +105,7 @@ class StillCheckingYourFileControllerSpec extends SpecBase {
         val expectedSummaryList = FileCheckViewModel.createFileSummary(messageSpecData.messageRefId, "Pending")(messagesApi)
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(expectedSummaryList, appConfig.signOutUrl, messageSpecData.isFiUser, messageSpecData.fiNameFromFim)(
+        contentAsString(result) mustEqual view(expectedSummaryList, appConfig.signOutUrl, fiForAction.IsFIUser, fiForAction.FIName)(
           request,
           messages(application)
         ).toString
@@ -263,7 +266,7 @@ class StillCheckingYourFileControllerSpec extends SpecBase {
       }
 
       "when file status is Rejected with FATCA schema validation error" in {
-        val messageSpecData  = getMessageSpecData(FATCA, fiNameFromFim = hardcodedFiName, reportType = NewInformation)
+        val messageSpecData  = getMessageSpecData(FATCA, reportType = NewInformation)
         val validUserAnswers = emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(messageSpecData)).withPage(ConversationIdPage, conversationId)
         val fileDetails = getTestFileDetails(
           status = Rejected,
@@ -292,7 +295,7 @@ class StillCheckingYourFileControllerSpec extends SpecBase {
       }
 
       "when file status is Rejected with FATCA 51 error" in {
-        val messageSpecData  = getMessageSpecData(FATCA, fiNameFromFim = hardcodedFiName, reportType = NewInformation)
+        val messageSpecData  = getMessageSpecData(FATCA, reportType = NewInformation)
         val validUserAnswers = emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(messageSpecData)).withPage(ConversationIdPage, conversationId)
         val fileDetails = getTestFileDetails(
           status = Rejected,
@@ -318,7 +321,7 @@ class StillCheckingYourFileControllerSpec extends SpecBase {
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.routes.FileNotAcceptedController.onPageLoad(FATCA.toString).url
         }
-      } //
+      }
 
     }
   }

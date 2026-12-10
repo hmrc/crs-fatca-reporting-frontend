@@ -19,7 +19,7 @@ package connectors
 import models.fileDetails.{ContactInfo, FileDetails, FileDetailsResult}
 import models.submission.ConversationId
 import models.submission.fileDetails.{Pending, RejectedSDES}
-import models.{CRS, CRSReportType, IntenalIssueError, NoResultFound, UnExpectedResponse, UnexpectedJsResult}
+import models.{CRS, CRSReportType, InternalIssueError, NoResultFound, UnExpectedResponse, UnexpectedJsResult}
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers.{an, mustBe}
 import org.scalatest.matchers.should.Matchers.should
@@ -94,12 +94,7 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
           reportingPeriod = reportingDate,
           messageType = CRS,
           reportType = CRSReportType.TestData,
-          isFiUser = true,
-          fiNameFromFim = "Test FI Name",
-          fiPrimaryContact = Some(ContactInfo("testfiPrimaryUser","fiPrimary@email.com")),
-          fiSecondaryContact = Some(ContactInfo("testfiSecondaryUser","fiSecondary@email.com")),
-          subscriptionPrimaryContact = ContactInfo("testUser","test@email.com"),
-          subscriptionSecondaryContact = Some(ContactInfo("testSecondaryUser","secondarySub@email.com")),
+          isManual = true,
           sendingCompanyIn = "some-company-in"
         )
 
@@ -146,7 +141,7 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
 
         val result = connector.getFileDetails(conversationId)
 
-        result.failed.futureValue mustBe an[IntenalIssueError.type]
+        result.failed.futureValue mustBe an[InternalIssueError.type]
       }
     }
 
@@ -174,12 +169,7 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
           reportingPeriod = reportingDate,
           messageType = CRS,
           reportType = CRSReportType.TestData,
-          isFiUser = true,
-          fiNameFromFim = "Test FI Name",
-          fiPrimaryContact = Some(ContactInfo("testfiPrimaryUser","fiPrimary@email.com")),
-          fiSecondaryContact = Some(ContactInfo("testfiSecondaryUser","fiSecondary@email.com")),
-          subscriptionPrimaryContact = ContactInfo("testUser","test@email.com"),
-          subscriptionSecondaryContact = Some(ContactInfo("testSecondaryUser","secondarySub@email.com")),
+          isManual = true,
           sendingCompanyIn = "some-company-in"
         ),
           FileDetails(
@@ -194,12 +184,7 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
             reportingPeriod = reportingDate,
             messageType = CRS,
             reportType = CRSReportType.TestData,
-            isFiUser = true,
-            fiNameFromFim = "Test FI Name",
-            fiPrimaryContact = Some(ContactInfo("testfiPrimaryUser","fiPrimary@email.com")),
-            fiSecondaryContact = Some(ContactInfo("testfiSecondaryUser","fiSecondary@email.com")),
-            subscriptionPrimaryContact = ContactInfo("testUser","test@email.com"),
-            subscriptionSecondaryContact = Some(ContactInfo("testSecondaryUser","secondarySub@email.com")),
+            isManual = true,
             sendingCompanyIn = "some-company-in"
           )
         ), pages = 1)
@@ -221,7 +206,7 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
 
         val result = connector.getAllFileDetails(subscriptionId)
 
-        result.failed.futureValue mustBe an[IntenalIssueError.type]
+        result.failed.futureValue mustBe an[InternalIssueError.type]
       }
     }
   }
@@ -240,13 +225,8 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
       |  "reportingPeriod": "2026-01-01",
       |  "messageType": "CRS",
       |  "reportType": "TEST_DATA",
-      |  "fiNameFromFim": "Test FI Name",
-      |  "isFiUser": true,
+      |  "isManual": true,
       |  "fileType":"NormalFile",
-      |  "fiPrimaryContact":{"name": "testfiPrimaryUser","email":"fiPrimary@email.com"},
-      |  "fiSecondaryContact":{"name": "testfiSecondaryUser","email":"fiSecondary@email.com"},
-      |  "subscriptionPrimaryContact":{"name": "testUser","email":"test@email.com"},
-      |  "subscriptionSecondaryContact":{"name": "testSecondaryUser","email":"secondarySub@email.com"},
       |  "sendingCompanyIn":"some-company-in"
       |}
       |""".stripMargin
@@ -268,13 +248,8 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
       |  "reportingPeriod": "2026-01-01",
       |  "messageType": "CRS",
       |  "reportType": "TEST_DATA",
-      |  "fiNameFromFim": "Test FI Name",
-      |  "isFiUser": true,
+      |  "isManual": true,
       |  "fileType":"NormalFile",
-      |  "fiPrimaryContact":{"name": "testfiPrimaryUser","email":"fiPrimary@email.com"},
-      |  "fiSecondaryContact":{"name": "testfiSecondaryUser","email":"fiSecondary@email.com"},
-      |  "subscriptionPrimaryContact":{"name": "testUser","email":"test@email.com"},
-      |  "subscriptionSecondaryContact":{"name": "testSecondaryUser","email":"secondarySub@email.com"},
       |  "sendingCompanyIn":"some-company-in"
       |},
       |{
@@ -289,13 +264,8 @@ class FileDetailsConnectorSpec extends AnyFreeSpec with ISpecBase {
       |  "reportingPeriod": "2026-01-01",
       |  "messageType": "CRS",
       |  "reportType": "TEST_DATA",
-      |  "fiNameFromFim": "Test FI Name",
-      |  "isFiUser": true,
+      |  "isManual": true,
       |  "fileType":"NormalFile",
-      |  "fiPrimaryContact":{"name": "testfiPrimaryUser","email":"fiPrimary@email.com"},
-      |  "fiSecondaryContact":{"name": "testfiSecondaryUser","email":"fiSecondary@email.com"},
-      |  "subscriptionPrimaryContact":{"name": "testUser","email":"test@email.com"},
-      |  "subscriptionSecondaryContact":{"name": "testSecondaryUser","email":"secondarySub@email.com"},
       |  "sendingCompanyIn":"some-company-in"
       |}
       |],

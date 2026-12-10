@@ -36,12 +36,11 @@ class TreasuryRegulationsControllerSpec extends SpecBase with MockitoSugar {
 
   private val formProvider                  = new TreasuryRegulationsFormProvider()
   private val form                          = formProvider()
-  private val fiName                        = "fi-name"
   lazy val treasuryRegulationsRoute: String = controllers.elections.fatca.routes.TreasuryRegulationsController.onPageLoad(NormalMode).url
   lazy val pageUnavailableUrl: String       = controllers.routes.PageUnavailableController.onPageLoad().url
 
-  val fatcaValidatedFileData        = getValidatedFileData()
-  val fatcaUserAnswers: UserAnswers = UserAnswers(userAnswersId).set(ValidXMLPage, fatcaValidatedFileData).success.value
+  val fatcaValidatedFileData: ValidatedFileData = getValidatedFileData()
+  val fatcaUserAnswers: UserAnswers             = UserAnswers(userAnswersId).set(ValidXMLPage, fatcaValidatedFileData).success.value
 
   "TreasuryRegulations Controller" - {
 
@@ -57,7 +56,7 @@ class TreasuryRegulationsControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[TreasuryRegulationsView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode, fiName)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form, NormalMode, fiForAction.FIName)(request, messages(application)).toString
       }
     }
 
@@ -89,7 +88,7 @@ class TreasuryRegulationsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(true), NormalMode, fiName)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(true), NormalMode, fiForAction.FIName)(request, messages(application)).toString
       }
     }
 
@@ -151,7 +150,7 @@ class TreasuryRegulationsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode, fiName)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(boundForm, NormalMode, fiForAction.FIName)(request, messages(application)).toString
       }
     }
 

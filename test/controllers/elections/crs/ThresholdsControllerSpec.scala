@@ -58,10 +58,10 @@ class ThresholdsControllerSpec extends SpecBase with MockitoSugar {
     .success
     .value
 
-  lazy val electionsCRSThresholdsRoute = controllers.elections.crs.routes.ThresholdsController.onPageLoad(NormalMode).url
+  lazy val electionsCRSThresholdsRoute: String = controllers.elections.crs.routes.ThresholdsController.onPageLoad(NormalMode).url
 
-  lazy val routeFor2025OrEarlier = controllers.routes.CheckYourFileDetailsController.onPageLoad().url
-  lazy val routeFor2026OrLater   = ElectCrsCarfGrossProceedsController.onPageLoad(NormalMode).url
+  lazy val routeFor2025OrEarlier: String = controllers.routes.CheckYourFileDetailsController.onPageLoad().url
+  lazy val routeFor2026OrLater: String   = ElectCrsCarfGrossProceedsController.onPageLoad(NormalMode).url
 
   "Thresholds Controller" - {
 
@@ -77,7 +77,7 @@ class ThresholdsControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[ThresholdsView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(testFIName, form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, form, NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -95,7 +95,7 @@ class ThresholdsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(testFIName, form.fill(true), NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, form.fill(true), NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -173,7 +173,7 @@ class ThresholdsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(testFIName, boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, boundForm, NormalMode)(request, messages(application)).toString
       }
     }
 

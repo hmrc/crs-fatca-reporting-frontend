@@ -20,7 +20,7 @@ import controllers.actions.*
 import forms.RequiredGiinFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.{RequiredGiinPage, ValidXMLPage}
+import pages.RequiredGiinPage
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -37,6 +37,7 @@ class RequiredGiinController @Inject() (
   navigator: Navigator,
   identify: IdentifierAction,
   getData: DataRetrievalAction,
+  xmlWithFI: ValidXmlWithFiDetailAction,
   RequireData: DataRequiredAction,
   formProvider: RequiredGiinFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -47,37 +48,26 @@ class RequiredGiinController @Inject() (
 
   val form: Form[String] = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen RequireData) {
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen RequireData andThen xmlWithFI) {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validatedFileData) =>
-          val preparedForm = request.userAnswers.get(RequiredGiinPage) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
-          Ok(view(preparedForm, mode, validatedFileData.messageSpecData.fiNameFromFim))
-        case _ =>
-          Redirect(controllers.routes.PageUnavailableController.onPageLoad().url)
+      val preparedForm = request.userAnswers.get(RequiredGiinPage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
       }
+      Ok(view(preparedForm, mode, request.fi.FIName))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen RequireData).async {
+  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen RequireData andThen xmlWithFI).async {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validatedFileData) =>
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, validatedFileData.messageSpecData.fiNameFromFim))),
-              value =>
-                for {
-                  updatedAnswers <- Future.fromTry(request.userAnswers.set(RequiredGiinPage, value))
-                  _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(navigator.nextPage(RequiredGiinPage, mode, updatedAnswers))
-            )
-        case _ =>
-          Future.successful(Redirect(controllers.routes.PageUnavailableController.onPageLoad().url))
-      }
-
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, request.fi.FIName))),
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(RequiredGiinPage, value))
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(RequiredGiinPage, mode, updatedAnswers))
+        )
   }
 }

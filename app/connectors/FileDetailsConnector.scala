@@ -20,7 +20,7 @@ import config.FrontendAppConfig
 import models.fileDetails.{FileDetails, FileDetailsResult}
 import models.submission.ConversationId
 import models.submission.fileDetails.FileStatus
-import models.{IntenalIssueError, NoResultFound, UnExpectedResponse, UnexpectedJsResult}
+import models.{InternalIssueError, NoResultFound, UnExpectedResponse, UnexpectedJsResult}
 import play.api.Logging
 import play.api.http.Status.{NOT_FOUND, OK}
 import play.api.libs.json.*
@@ -85,7 +85,7 @@ class FileDetailsConnector @Inject() (httpClient: HttpClientV2, config: Frontend
           Future.successful(FileDetailsResult(Nil, 0))
         case responseMessage =>
           logger.error(s"FileDetailsConnector: Failed to get file details: status ${responseMessage.status}")
-          Future failed IntenalIssueError
+          Future failed InternalIssueError
       }
   }
 
@@ -100,7 +100,7 @@ class FileDetailsConnector @Inject() (httpClient: HttpClientV2, config: Frontend
         Future.failed(UnExpectedResponse)
       case status =>
         logger.error(s"FileDetailsConnector: Failed to get fileDetails for conversationId: ${conversationId.value} with status $status")
-        Future.failed(IntenalIssueError)
+        Future.failed(InternalIssueError)
     }
 
   private def parseFileDetails(conversationId: ConversationId, response: HttpResponse): Future[FileDetails] =

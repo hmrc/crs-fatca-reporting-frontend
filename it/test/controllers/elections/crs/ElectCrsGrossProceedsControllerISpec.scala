@@ -27,7 +27,7 @@ class ElectCrsGrossProceedsControllerISpec extends ISpecBehaviours {
   private val userAnswers: UserAnswers = emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(messageSpecData))
 
   "GET ElectCrsGrossProceedsController.onPageLoad" must {
-    behave like pageLoads(path = path, pageTitle = "elections.crs.grossProceeds.title", userAnswers = userAnswers)
+    behave like pageLoads(path = path, pageTitle = "elections.crs.grossProceeds.title", userAnswers = userAnswers, callsViewFi = true)
     behave like pageRedirectsWhenNotAuthorised(path)
   }
 
@@ -35,7 +35,7 @@ class ElectCrsGrossProceedsControllerISpec extends ISpecBehaviours {
     val requestBody: Map[String, Seq[String]] = Map("value" -> Seq("true"))
 
     behave like standardOnSubmit(path, requestBody)
-    behave like pageSubmits(path, "/report-for-crs-and-fatca/report/check-your-file-details", userAnswers, requestBody)
+    behave like pageSubmits(path, "/report-for-crs-and-fatca/report/check-your-file-details", userAnswers, requestBody, callsViewFi = true)
   }
 
 }

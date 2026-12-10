@@ -33,7 +33,7 @@ class SendYourFileViewSpec extends SpecBase with GuiceOneAppPerSuite with Inject
 
   val view1: SendYourFileView                                           = app.injector.instanceOf[SendYourFileView]
   val messagesControllerComponentsForView: MessagesControllerComponents = app.injector.instanceOf[MessagesControllerComponents]
-  val messageSpecData: MessageSpecData                                  = getMessageSpecData(CRS, fiNameFromFim = "some-fi-name", reportType = NewInformation)
+  val messageSpecData: MessageSpecData                                  = getMessageSpecData(CRS, reportType = NewInformation)
   implicit private val request: FakeRequest[AnyContent]                 = FakeRequest()
   implicit private val messages: Messages                               = messagesControllerComponentsForView.messagesApi.preferred(Seq(Lang("en")))
 

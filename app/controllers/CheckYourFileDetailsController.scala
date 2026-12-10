@@ -17,34 +17,29 @@
 package controllers
 
 import controllers.actions.*
-import pages.ValidXMLPage
-
-import javax.inject.Inject
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import viewmodels.CheckYourFileDetailsViewModel
 import views.html.CheckYourFileDetailsView
 
+import javax.inject.Inject
+
 class CheckYourFileDetailsController @Inject() (
   override val messagesApi: MessagesApi,
   identify: IdentifierAction,
   getData: DataRetrievalAction,
+  xmlWithFI: ValidXmlWithFiDetailAction,
   requireData: DataRequiredAction,
   val controllerComponents: MessagesControllerComponents,
   view: CheckYourFileDetailsView
 ) extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad: Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad: Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
       val userAnswers     = request.userAnswers
       val viewModelHelper = CheckYourFileDetailsViewModel(userAnswers)
-      userAnswers.get(ValidXMLPage) match {
-        case Some(validData) =>
-          Ok(view(viewModelHelper.fileDetailsSummary, viewModelHelper.financialInstitutionDetailsSummary, validData.messageSpecData.fiNameFromFim))
-        case None => Redirect(controllers.routes.PageUnavailableController.onPageLoad())
-      }
-
+      Ok(view(viewModelHelper.fileDetailsSummary, viewModelHelper.financialInstitutionDetailsSummary, request.fi.FIName))
   }
 }

@@ -20,7 +20,6 @@ import controllers.actions.*
 import forms.ElectCrsCarfGrossProceedsFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.ValidXMLPage
 import pages.elections.crs.ElectCrsCarfGrossProceedsPage
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -38,6 +37,7 @@ class ElectCrsCarfGrossProceedsController @Inject() (
   navigator: Navigator,
   identify: IdentifierAction,
   getData: DataRetrievalAction,
+  xmlWithFI: ValidXmlWithFiDetailAction,
   requireData: DataRequiredAction,
   formProvider: ElectCrsCarfGrossProceedsFormProvider,
   val controllerComponents: MessagesControllerComponents,
@@ -46,48 +46,33 @@ class ElectCrsCarfGrossProceedsController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validatedFileData) =>
-          val messageSpecData = validatedFileData.messageSpecData
-          val fiName          = messageSpecData.fiNameFromFim
-          val reportingYear   = messageSpecData.reportingPeriod.getYear
+      val reportingYear       = request.validXml.messageSpecData.reportingPeriod.getYear
+      val form: Form[Boolean] = formProvider(reportingYear)
 
-          val form: Form[Boolean] = formProvider(reportingYear)
-
-          val preparedForm = request.userAnswers.get(ElectCrsCarfGrossProceedsPage) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
-          Ok(view(fiName, reportingYear, preparedForm, mode))
-        case _ =>
-          Redirect(controllers.routes.PageUnavailableController.onPageLoad().url)
+      val preparedForm = request.userAnswers.get(ElectCrsCarfGrossProceedsPage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
       }
+      Ok(view(request.fi.FIName, reportingYear, preparedForm, mode))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validatedFileData) =>
-          val messageSpecData = validatedFileData.messageSpecData
-          val fiName          = messageSpecData.fiNameFromFim
-          val reportingYear   = messageSpecData.reportingPeriod.getYear
+      val reportingYear       = request.validXml.messageSpecData.reportingPeriod.getYear
+      val form: Form[Boolean] = formProvider(reportingYear)
 
-          val form: Form[Boolean] = formProvider(reportingYear)
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(request.fi.FIName, reportingYear, formWithErrors, mode))),
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(ElectCrsCarfGrossProceedsPage, value))
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(ElectCrsCarfGrossProceedsPage, mode, updatedAnswers))
+        )
 
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(fiName, reportingYear, formWithErrors, mode))),
-              value =>
-                for {
-                  updatedAnswers <- Future.fromTry(request.userAnswers.set(ElectCrsCarfGrossProceedsPage, value))
-                  _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(navigator.nextPage(ElectCrsCarfGrossProceedsPage, mode, updatedAnswers))
-            )
-        case _ =>
-          Future.successful(Redirect(controllers.routes.PageUnavailableController.onPageLoad().url))
-      }
   }
 }

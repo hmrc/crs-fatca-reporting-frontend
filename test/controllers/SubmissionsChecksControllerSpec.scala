@@ -17,15 +17,17 @@
 package controllers
 
 import base.SpecBase
-import models.fileDetails.{ContactInfo, FileDetails, FileDetailsResult}
+import models.fileDetails.{FiId, FileDetails, FileDetailsResult}
 import models.submission.ConversationId
+import models.subscription.SubscriptionId
 import models.{CRS, CRSReportType}
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.when
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import services.FileDetailsService
+import services.{FiService, FileDetailsService}
+import uk.gov.hmrc.http.HeaderCarrier
 import viewmodels.SubmissionChecksTableViewModel
 import views.html.SubmissionsChecksView
 
@@ -34,18 +36,22 @@ import scala.concurrent.Future
 
 class SubmissionsChecksControllerSpec extends SpecBase {
   val mockFileDetailsService: FileDetailsService = mock[FileDetailsService]
+  val mockFiService: FiService                   = mock[FiService]
   "SubmissionsChecks Controller" - {
 
     "must return OK and the correct view for a GET" in new TestContext {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
         .overrides(
-          bind[FileDetailsService].toInstance(mockFileDetailsService)
+          bind[FileDetailsService].toInstance(mockFileDetailsService),
+          bind[FiService].toInstance(mockFiService)
         )
         .build()
 
       when(mockFileDetailsService.getAllFileDetails(any[String](), any[Int]())(any(), any()))
         .thenReturn(Future.successful(fileDetailsResult))
+      when(mockFiService.getFi(any(), eqTo(FiId("some-company-in")))(using any[HeaderCarrier]))
+        .thenReturn(Future.successful(fiForAction))
       running(application) {
         val request = FakeRequest(GET, routes.SubmissionsChecksController.onPageLoad().url)
 
@@ -83,7 +89,7 @@ class SubmissionsChecksControllerSpec extends SpecBase {
 
 trait TestContext {
 
-  def fileDetailsResult = {
+  def fileDetailsResult: FileDetailsResult = {
     val submittedTime  = LocalDateTime.of(2026, 1, 6, 12, 13, 54)
     val reportingDate  = LocalDate.of(2027, 1, 1)
     val conversationId = ConversationId("conversation-123")
@@ -98,16 +104,11 @@ trait TestContext {
           status = models.submission.fileDetails.Accepted,
           name = "test-file.xml",
           submitted = submittedTime,
+          isManual = true,
           lastUpdated = submittedTime,
           reportingPeriod = reportingDate,
           messageType = CRS,
           reportType = CRSReportType.TestData,
-          isFiUser = true,
-          fiNameFromFim = "Test FI Name",
-          fiPrimaryContact = Some(ContactInfo("testfiPrimaryUser", "fiPrimary@email.com")),
-          fiSecondaryContact = Some(ContactInfo("testfiSecondaryUser", "fiSecondary@email.com")),
-          subscriptionPrimaryContact = ContactInfo("testUser", "test@email.com"),
-          subscriptionSecondaryContact = Some(ContactInfo("testSecondaryUser", "secondarySub@email.com")),
           sendingCompanyIn = "some-company-in"
         )
       ),

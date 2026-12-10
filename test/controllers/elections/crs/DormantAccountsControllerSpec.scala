@@ -18,7 +18,7 @@ package controllers.elections.crs
 
 import base.SpecBase
 import forms.DormantAccountsFormProvider
-import models.{CRS, CRSReportType, NormalMode, UserAnswers, ValidatedFileData}
+import models.{CRS, CRSReportType, MessageSpecData, NormalMode, UserAnswers, ValidatedFileData}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
@@ -35,23 +35,15 @@ import scala.concurrent.Future
 
 class DormantAccountsControllerSpec extends SpecBase with MockitoSugar {
 
-  val formProvider            = new DormantAccountsFormProvider()
-  val form: Form[Boolean]     = formProvider()
-  val fiName                  = "fi-name"
-  val reportingPeriodYear     = 2024
-  val reportingPeriod: String = reportingPeriodYear.toString
-  val fileName                = "test-file.xml"
-  val FileSize                = 100L
-  val FileChecksum            = "checksum"
-  val expectedFiName          = "fi-name"
+  val formProvider        = new DormantAccountsFormProvider()
+  val form: Form[Boolean] = formProvider()
 
   lazy val dormantAccountsRoute: String = controllers.elections.crs.routes.DormantAccountsController.onPageLoad(NormalMode).url
-  lazy val pageUnavailableUrl           = controllers.routes.PageUnavailableController.onPageLoad().url
+  lazy val pageUnavailableUrl: String   = controllers.routes.PageUnavailableController.onPageLoad().url
 
-  val crsMessageSpec = getMessageSpecData(CRS, CRSReportType.TestData)
+  val crsMessageSpec: MessageSpecData = getMessageSpecData(CRS, CRSReportType.TestData)
 
-  val crsValidatedFileData        = getValidatedFileData(crsMessageSpec)
-  val crsUserAnswers: UserAnswers = UserAnswers(userAnswersId).set(ValidXMLPage, crsValidatedFileData).success.value
+  val crsUserAnswers: UserAnswers = UserAnswers(userAnswersId).set(ValidXMLPage, getValidatedFileData(crsMessageSpec)).success.value
 
   "DormantAccounts Controller" - {
 
@@ -66,7 +58,7 @@ class DormantAccountsControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[DormantAccountsView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode, fiName)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form, NormalMode, fiForAction.FIName)(request, messages(application)).toString
       }
     }
 
@@ -97,7 +89,7 @@ class DormantAccountsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(true), NormalMode, fiName)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(form.fill(true), NormalMode, fiForAction.FIName)(request, messages(application)).toString
       }
     }
 
@@ -157,7 +149,7 @@ class DormantAccountsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode, fiName)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(boundForm, NormalMode, fiForAction.FIName)(request, messages(application)).toString
       }
     }
   }

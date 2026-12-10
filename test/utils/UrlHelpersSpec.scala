@@ -17,7 +17,7 @@
 package utils
 
 import base.SpecBase
-import models.fileDetails.{ContactInfo, FileDetails}
+import models.fileDetails.FileDetails
 import models.submission.ConversationId
 import models.submission.fileDetails.Accepted
 import models.{CRS, CRSReportType}
@@ -43,12 +43,7 @@ class UrlHelpersSpec extends SpecBase {
       reportingPeriod = reportingDate,
       messageType = CRS,
       reportType = CRSReportType.NewInformation,
-      isFiUser = true,
-      fiNameFromFim = "Test Company & Co.",
-      fiPrimaryContact = None,
-      fiSecondaryContact = None,
-      subscriptionPrimaryContact = ContactInfo("testUser", "test@email.com"),
-      subscriptionSecondaryContact = None,
+      isManual = true,
       electionSubmitted = Some(false),
       sendingCompanyIn = "123456789"
     )

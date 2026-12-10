@@ -16,9 +16,22 @@
 
 package connectors
 
-import models.fileDetails.ContactInfo
 import models.upscan.FileValidateRequest
-import models.{CRS, CRSReportType, Errors, FIIDNotMatchingError, GenericError, IncorrectMessageTypeError, InvalidXmlFileError, Message, MessageSpecData, NonFatalErrors, ReportingPeriodError, SchemaValidationErrors, ValidationErrors}
+import models.{
+  CRS,
+  CRSReportType,
+  Errors,
+  FIIDNotMatchingError,
+  GenericError,
+  IncorrectMessageTypeError,
+  InvalidXmlFileError,
+  Message,
+  MessageSpecData,
+  NonFatalErrors,
+  ReportingPeriodError,
+  SchemaValidationErrors,
+  ValidationErrors
+}
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers.mustBe
 import org.scalatest.time.SpanSugar.convertIntToGrainOfTime
@@ -53,13 +66,7 @@ class ValidationConnectorSpec extends AnyFreeSpec with ISpecBase {
         reportingFIName = Some("Test FI"),
         reportingPeriod = LocalDate.parse("2024-01-01"),
         giin = Some("GIIN123"),
-        fiNameFromFim = "fi-name",
-        electionsRequired = true,
-        isFiUser = true,
-        fiPrimaryContact = Some(ContactInfo("testfiPrimaryUser","fiPrimary@email.com")),
-        fiSecondaryContact = Some(ContactInfo("testfiSecondaryUser","fiSecondary@email.com")),
-        subscriptionPrimaryContact = ContactInfo("testUser","test@email.com"),
-        subscriptionSecondaryContact = Some(ContactInfo("testSecondaryUser","secondarySub@email.com"))
+        electionsRequired = true
       )
     }
 
@@ -166,13 +173,7 @@ class ValidationConnectorSpec extends AnyFreeSpec with ISpecBase {
         |    "reportingFIName": "Test FI",
         |    "reportingPeriod": "2024-01-01",
         |    "giin": "GIIN123",
-        |    "fiNameFromFim": "fi-name",
-        |    "electionsRequired": true,
-        |    "isFiUser": true,
-        |    "fiPrimaryContact":{"name": "testfiPrimaryUser","email":"fiPrimary@email.com"},
-        |    "fiSecondaryContact":{"name": "testfiSecondaryUser","email":"fiSecondary@email.com"},
-        |    "subscriptionPrimaryContact":{"name": "testUser","email":"test@email.com"},
-        |    "subscriptionSecondaryContact":{"name": "testSecondaryUser","email":"secondarySub@email.com"}
+        |    "electionsRequired": true
         |  }
         |}
             """.stripMargin

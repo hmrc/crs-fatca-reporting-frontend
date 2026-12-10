@@ -36,15 +36,12 @@ case class FileDetailsModel(name: String,
 
 object FileDetailsModel {
 
-  def apply(fileDetails: FileDetails)(using messages: Messages): FileDetailsModel =
+  def apply(fileDetails: FileDetails, fiName: String)(using messages: Messages): FileDetailsModel =
     FileDetailsModel(
       name = fileDetails.name,
       messageRefId = fileDetails.messageRefId,
       messageType = fileDetails.messageType.toString,
-      reportingEntityName = fileDetails.reportingEntityName match {
-        case Some(value) => value
-        case None        => fileDetails.fiNameFromFim
-      },
+      reportingEntityName = fileDetails.reportingEntityName.getOrElse(fiName),
       fileInformation = messages(messageKeyForReportType(fileDetails.reportType)),
       submitted = fileDetails.submitted,
       lastUpdated = fileDetails.lastUpdated,

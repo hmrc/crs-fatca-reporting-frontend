@@ -20,7 +20,6 @@ import controllers.actions.*
 import forms.elections.fatca.ElectFatcaThresholdsFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.ValidXMLPage
 import pages.elections.fatca.ElectFatcaThresholdsPage
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -39,6 +38,7 @@ class ElectFatcaThresholdsController @Inject() (
   identify: IdentifierAction,
   getData: DataRetrievalAction,
   requireData: DataRequiredAction,
+  xmlWithFI: ValidXmlWithFiDetailAction,
   formProvider: ElectFatcaThresholdsFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: ElectFatcaThresholdsView
@@ -48,41 +48,27 @@ class ElectFatcaThresholdsController @Inject() (
 
   val form: Form[Boolean] = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validatedFileData) =>
-          val messageSpecData = validatedFileData.messageSpecData
-          val fiName          = messageSpecData.fiNameFromFim
-          val preparedForm = request.userAnswers.get(ElectFatcaThresholdsPage) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
-          Ok(view(fiName, preparedForm, mode))
-        case _ =>
-          Redirect(controllers.routes.PageUnavailableController.onPageLoad().url)
+      val preparedForm = request.userAnswers.get(ElectFatcaThresholdsPage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
       }
+      Ok(view(request.fi.FIName, preparedForm, mode))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validatedFileData) =>
-          val messageSpecData = validatedFileData.messageSpecData
-          val fiName          = messageSpecData.fiNameFromFim
-
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(fiName, formWithErrors, mode))),
-              value =>
-                for {
-                  updatedAnswers <- Future.fromTry(request.userAnswers.set(ElectFatcaThresholdsPage, value))
-                  _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(navigator.nextPage(ElectFatcaThresholdsPage, mode, updatedAnswers))
-            )
-        case _ =>
-          Future.successful(Redirect(controllers.routes.PageUnavailableController.onPageLoad().url))
-      }
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(request.fi.FIName, formWithErrors, mode))),
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(ElectFatcaThresholdsPage, value))
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(ElectFatcaThresholdsPage, mode, updatedAnswers))
+        )
   }
+
 }

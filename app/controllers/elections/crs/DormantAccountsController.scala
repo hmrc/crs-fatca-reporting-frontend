@@ -20,7 +20,6 @@ import controllers.actions.*
 import forms.DormantAccountsFormProvider
 import models.Mode
 import navigation.Navigator
-import pages.ValidXMLPage
 import pages.elections.crs.DormantAccountsPage
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -39,6 +38,7 @@ class DormantAccountsController @Inject() (
   identify: IdentifierAction,
   getData: DataRetrievalAction,
   requireData: DataRequiredAction,
+  xmlWithFI: ValidXmlWithFiDetailAction,
   formProvider: DormantAccountsFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: DormantAccountsView
@@ -48,42 +48,26 @@ class DormantAccountsController @Inject() (
 
   val form: Form[Boolean] = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) {
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI) {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validatedFileData) =>
-          val messageSpecData = validatedFileData.messageSpecData
-          val fiName          = messageSpecData.fiNameFromFim
-
-          val preparedForm = request.userAnswers.get(DormantAccountsPage) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
-          Ok(view(preparedForm, mode, fiName))
-        case _ =>
-          Redirect(controllers.routes.PageUnavailableController.onPageLoad().url)
+      val preparedForm = request.userAnswers.get(DormantAccountsPage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
       }
+      Ok(view(preparedForm, mode, request.fi.FIName))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
+  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen xmlWithFI).async {
     implicit request =>
-      request.userAnswers.get(ValidXMLPage) match {
-        case Some(validatedFileData) =>
-          val messageSpecData = validatedFileData.messageSpecData
-          val fiName          = messageSpecData.fiNameFromFim
-
-          form
-            .bindFromRequest()
-            .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, fiName))),
-              value =>
-                for {
-                  updatedAnswers <- Future.fromTry(request.userAnswers.set(DormantAccountsPage, value))
-                  _              <- sessionRepository.set(updatedAnswers)
-                } yield Redirect(navigator.nextPage(DormantAccountsPage, mode, updatedAnswers))
-            )
-        case _ =>
-          Future.successful(Redirect(controllers.routes.PageUnavailableController.onPageLoad().url))
-      }
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, request.fi.FIName))),
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(DormantAccountsPage, value))
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(DormantAccountsPage, mode, updatedAnswers))
+        )
   }
 }

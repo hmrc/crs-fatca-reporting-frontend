@@ -40,11 +40,11 @@ class RequiredGiinControllerSpec extends SpecBase with MockitoSugar {
   lazy val requiredGiinRoute: String  = routes.RequiredGiinController.onPageLoad(NormalMode).url
   lazy val pageUnavailableUrl: String = controllers.routes.PageUnavailableController.onPageLoad().url
 
-  val hardcodedFiName = "testFiName"
+  val hardcodedFiName = fiForAction.FIName
   val exampleGiin     = "8Q298C.00000.LE.340"
 
   val ua: UserAnswers =
-    emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(getMessageSpecData(FATCA, FATCAReportType.TestData, fiNameFromFim = hardcodedFiName)))
+    emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(getMessageSpecData(FATCA, FATCAReportType.TestData)))
 
   "RequiredGiin Controller" - {
 
@@ -140,7 +140,7 @@ class RequiredGiinControllerSpec extends SpecBase with MockitoSugar {
       running(application) {
         val request =
           FakeRequest(POST, requiredGiinRoute)
-            .withFormUrlEncodedBody(("value", "")) // Invalid data
+            .withFormUrlEncodedBody(("value", ""))
 
         val boundForm = form.bind(Map("value" -> ""))
 

@@ -19,12 +19,13 @@ package controllers.elections.crs
 import base.SpecBase
 import controllers.routes
 import forms.ElectCrsGrossProceedsFormProvider
-import models.{CRS, CRSReportType, NormalMode, UserAnswers, ValidatedFileData}
+import models.{CRS, CRSReportType, MessageSpecData, NormalMode, UserAnswers, ValidatedFileData}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.ValidXMLPage
 import pages.elections.crs.ElectCrsGrossProceedsPage
+import play.api.data.Form
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -35,22 +36,16 @@ import scala.concurrent.Future
 
 class ElectCrsGrossProceedsControllerSpec extends SpecBase with MockitoSugar {
 
-  val formProvider            = new ElectCrsGrossProceedsFormProvider()
-  val form                    = formProvider()
-  val fiName                  = "fi-name"
-  val reportingPeriodYear     = 2024
-  val reportingPeriod: String = reportingPeriodYear.toString
-  val fileName                = "test-file.xml"
-  val FileSize                = 100L
-  val FileChecksum            = "checksum"
+  val formProvider        = new ElectCrsGrossProceedsFormProvider()
+  val form: Form[Boolean] = formProvider()
 
-  lazy val electCrsGrossProceedsRoute = controllers.elections.crs.routes.ElectCrsGrossProceedsController.onPageLoad(NormalMode).url
-  lazy val pageUnavailableUrl: String = controllers.routes.PageUnavailableController.onPageLoad().url
+  lazy val electCrsGrossProceedsRoute: String = controllers.elections.crs.routes.ElectCrsGrossProceedsController.onPageLoad(NormalMode).url
+  lazy val pageUnavailableUrl: String         = controllers.routes.PageUnavailableController.onPageLoad().url
 
-  val crsMessageSpec = getMessageSpecData(CRS, CRSReportType.TestData, fiNameFromFim = fiName)
+  val crsMessageSpec: MessageSpecData = getMessageSpecData(CRS, CRSReportType.TestData)
 
-  val fatcaValidatedFileData      = ValidatedFileData(fileName, crsMessageSpec, FileSize, FileChecksum)
-  val crsUserAnswers: UserAnswers = UserAnswers(userAnswersId).set(ValidXMLPage, fatcaValidatedFileData).success.value
+  val xmlData                     = getValidatedFileData(crsMessageSpec)
+  val crsUserAnswers: UserAnswers = UserAnswers(userAnswersId).set(ValidXMLPage, xmlData).success.value
 
   "ElectCrsGrossProceeds Controller" - {
 
@@ -66,7 +61,7 @@ class ElectCrsGrossProceedsControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[ElectCrsGrossProceedsView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(fiName, form, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, form, NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -98,7 +93,7 @@ class ElectCrsGrossProceedsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(fiName, form.fill(true), NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, form.fill(true), NormalMode)(request, messages(application)).toString
       }
     }
 
@@ -168,7 +163,7 @@ class ElectCrsGrossProceedsControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(fiName, boundForm, NormalMode)(request, messages(application)).toString
+        contentAsString(result) mustEqual view(fiForAction.FIName, boundForm, NormalMode)(request, messages(application)).toString
       }
     }
   }

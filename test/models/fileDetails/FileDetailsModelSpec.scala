@@ -35,7 +35,7 @@ class FileDetailsModelSpec extends SpecBase {
     _id = conversationId,
     enrolmentId = "XACBC0000123456",
     messageRefId = "GBXACBC12345678",
-    reportingEntityName = Some("Test Entity"),
+    reportingEntityName = Some("Test FI Name"),
     status = Pending,
     name = "test-file.xml",
     submitted = submittedTime,
@@ -43,9 +43,7 @@ class FileDetailsModelSpec extends SpecBase {
     reportingPeriod = reportingDate,
     messageType = CRS,
     reportType = CRSReportType.TestData,
-    isFiUser = true,
-    fiNameFromFim = "Test FI Name",
-    subscriptionPrimaryContact = ContactInfo("testUser", "some@email.com"),
+    isManual = true,
     sendingCompanyIn = "some-company-in"
   )
 
@@ -65,9 +63,9 @@ class FileDetailsModelSpec extends SpecBase {
   "FileDetails" - {
     "Create FileDetailsModel from FileDetails" in {
 
-      val fileDetailsModel = fdm.copy(reportingEntityName = "Test Entity", fileInformation = "Test data", isCrsNilReport = false)
+      val fileDetailsModel = fdm.copy(reportingEntityName = "Test FI Name", fileInformation = "Test data", isCrsNilReport = false)
 
-      FileDetailsModel(fileDetails) mustEqual fileDetailsModel
+      FileDetailsModel(fileDetails, "fiName") mustEqual fileDetailsModel
     }
 
     "reportingEntityName will be taken from FileDetails#fiNameFromFim if reportyType is CRSReportType.NilReport" in {
@@ -79,7 +77,7 @@ class FileDetailsModelSpec extends SpecBase {
         isCrsNilReport = true
       )
 
-      FileDetailsModel(nilReportFileDetails) mustEqual fileDetailsModel
+      FileDetailsModel(nilReportFileDetails, "Test FI Name") mustEqual fileDetailsModel
     }
   }
 

@@ -27,7 +27,7 @@ class TreasuryRegulationsControllerISpec extends ISpecBehaviours {
   private val userAnswers     = emptyUserAnswers.withPage(ValidXMLPage, getValidatedFileData(messageSpecData))
 
   "GET TreasuryRegulationsController.onPageLoad" must {
-    behave like pageLoads(path = path, pageTitle = "treasuryRegulations.title", userAnswers = userAnswers)
+    behave like pageLoads(path = path, pageTitle = "treasuryRegulations.title", userAnswers = userAnswers, callsViewFi = true)
     behave like pageRedirectsWhenNotAuthorised(path)
   }
 
@@ -35,6 +35,6 @@ class TreasuryRegulationsControllerISpec extends ISpecBehaviours {
     val requestBody: Map[String, Seq[String]] = Map("value" -> Seq("true"))
 
     behave like standardOnSubmit(path, requestBody)
-    behave like pageSubmits(path, "/report-for-crs-and-fatca/report/elections/fatca/thresholds", userAnswers, requestBody)
+    behave like pageSubmits(path, "/report-for-crs-and-fatca/report/elections/fatca/thresholds", userAnswers, requestBody, callsViewFi = true)
   }
 }

@@ -18,7 +18,8 @@ package controllers
 
 import base.SpecBase
 import models.CRSReportType.NewInformation
-import models.fileDetails.{ContactInfo, FileDetails}
+import models.fileDetails.FileDetails
+import models.financialInstitutions.*
 import models.submission.*
 import models.submission.fileDetails.Accepted
 import models.{submission, CRS, CRSReportType, UserAnswers}
@@ -30,7 +31,7 @@ import play.api.inject
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import services.FileDetailsService
+import services.{FiService, FileDetailsService, SubscriptionService}
 import uk.gov.hmrc.http.HeaderCarrier
 
 import java.time.{LocalDate, LocalDateTime}
@@ -38,12 +39,14 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class FileConfirmationControllerSpec extends SpecBase {
 
-  val messageSpecData = getMessageSpecData(CRS, fiNameFromFim = "Some-fi-name", reportType = NewInformation)
+  val messageSpecData = getMessageSpecData(CRS, reportType = NewInformation)
 
   val ua: UserAnswers = emptyUserAnswers
     .withPage(ValidXMLPage, getValidatedFileData(messageSpecData))
     .withPage(GiinAndElectionStatusPage, GiinAndElectionDBStatus(giinStatus = true, electionStatus = false))
   val mockFileDetailsService: FileDetailsService = mock[FileDetailsService]
+  val mockSubscription: SubscriptionService      = mock[SubscriptionService]
+  val mockFiService: FiService                   = mock[FiService]
   val submittedTime                              = LocalDateTime.parse("2025-09-12T12:01:00")
   val reportingDate                              = LocalDate.of(2026, 1, 1)
   val conversationId                             = ConversationId("conversation-123")
@@ -61,23 +64,42 @@ class FileConfirmationControllerSpec extends SpecBase {
       reportingPeriod = reportingDate,
       messageType = CRS,
       reportType = CRSReportType.NewInformation,
-      isFiUser = true,
-      fiNameFromFim = "Some fi name",
-      fiPrimaryContact = None,
-      fiSecondaryContact = None,
-      subscriptionPrimaryContact = ContactInfo("testUser", "test@email.com"),
-      subscriptionSecondaryContact = None,
+      isManual = true,
       electionSubmitted = Some(false),
       sendingCompanyIn = "123456"
     )
 
+    val fi = FIDetail(
+      "123456",
+      "Some fi name",
+      "subscriptionId",
+      Some(List(TINDetails(TINType = TINType.UTR, TIN = "1234567890", IssuedBy = "GB"))),
+      Some("689344444"),
+      IsFIUser = false,
+      AddressDetails = AddressDetails(
+        AddressLine1 = "22",
+        AddressLine2 = Some("Test Street"),
+        AddressLine3 = Some("Test Town"),
+        AddressLine4 = Some("Test Town"),
+        CountryCode = Some("GB"),
+        PostalCode = Some("TEST BBB")
+      ),
+      PrimaryContactDetails = Some(ContactDetails(ContactName = "Test User Three", EmailAddress = "test@email.com", PhoneNumber = Some("0223458888"))),
+      SecondaryContactDetails =
+        Some(ContactDetails(ContactName = "Test User Four", EmailAddress = "testuserfour@example.com", PhoneNumber = Some("0123456789")))
+    )
+
     "must return OK and the correct view for a GET" in {
+
       when(mockFileDetailsService.getFileDetails(any[ConversationId])(any[HeaderCarrier](), any[ExecutionContext]()))
         .thenReturn(Future.successful(Some(fileDetails)))
-
+      when(mockSubscription.getSubscription(any())(using any[HeaderCarrier])).thenReturn(Future.successful(subscriptionResponse))
+      when(mockFiService.getFi(any(), any())(using any[HeaderCarrier])).thenReturn(Future.successful(fi))
       val application = applicationBuilder(userAnswers = Some(ua))
         .overrides(
-          bind[FileDetailsService].toInstance(mockFileDetailsService)
+          bind[FileDetailsService].toInstance(mockFileDetailsService),
+          bind[FiService].toInstance(mockFiService),
+          bind[SubscriptionService].toInstance(mockSubscription)
         )
         .build()
 
